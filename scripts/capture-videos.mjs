@@ -176,6 +176,10 @@ for (const slug of slugs) {
         (el.closest('[class*="fixed"], div') ?? el).style.display = 'none';
       }
     }
+    // Wie bei den Screenshots: die Anmelde-Adresse des Demo-Haushalts nicht zeigen.
+    for (const el of document.querySelectorAll('header *')) {
+      if (el.children.length === 0 && /@/.test(el.textContent ?? '')) el.textContent = 'Familie Muster';
+    }
   });
   await page.mouse.move(1200, 700);
   mouse.x = 1200;
