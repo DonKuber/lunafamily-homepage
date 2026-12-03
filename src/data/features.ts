@@ -79,7 +79,7 @@ export interface Screenshot {
 
 export const STATUS: Record<Status, { label: string; cls: string; dot: string }> = {
   available: { label: 'Verfügbar',           dot: 'bg-green-500',            cls: 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50' },
-  partial:   { label: 'Teilweise verfügbar', dot: 'bg-amber-500',            cls: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50' },
+  partial:   { label: 'In Entwicklung',      dot: 'bg-amber-500',            cls: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50' },
   soon:      { label: 'Demnächst',           dot: 'bg-sky-500',              cls: 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800/50' },
   planned:   { label: 'In Planung',          dot: 'bg-muted-foreground/50',  cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/40 dark:text-slate-300 dark:border-slate-700/50' },
 };
@@ -193,7 +193,7 @@ const ALL: Category[] = [
   },
   {
     slug: 'gesundheit',
-    claim: 'Arzttermine, Medikamente und Impfungen der Familie an einem Ort.', icon: IC.heart, bereich: 'personal', status: 'available', onpremOnly: true,
+    claim: 'Arzttermine, Medikamente und Impfungen der Familie an einem Ort.', icon: IC.heart, bereich: 'personal', status: 'soon', onpremOnly: true,
     title: 'Gesundheit', subtitle: 'Gut organisiert, sicher verwahrt',
     features: ['Arzttermine', 'Medikamente & Erinnerungen', 'Impfungen', 'Allergien & Notfallkontakte'],
     intro: 'Wann ist die nächste Vorsorge, welches Medikament nimmt wer, wann steht die Auffrischimpfung an? LunaFamily hält es für die ganze Familie fest. Gesundheitsdaten sind besonders schützenswert: Sie werden nur mit eurer ausdrücklichen Einwilligung erfasst und verschlüsselt gespeichert – und nur in der On-Premise-Version auf eurem eigenen Server.',
@@ -204,7 +204,7 @@ const ALL: Category[] = [
       { title: 'Für den Notfall', text: 'Allergien und Notfallkontakte schnell zur Hand, wenn es darauf ankommt.' },
     ],
   },
-  // ─── Teilweise verfügbar ──────────────────────────────────────────────────
+  // ─── In Entwicklung ───────────────────────────────────────────────────────
   {
     slug: 'kommunikation',
     claim: 'Alles Wichtige, ohne Chat-Chaos.', icon: IC.mail, bereich: 'business', status: 'partial',

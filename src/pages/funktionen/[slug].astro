@@ -156,7 +156,9 @@ const others = PUBLISHED.filter((c) => c.slug !== cat.slug);
         <p class="text-amber-800 dark:text-amber-200 text-sm leading-relaxed">
           {cat.status === 'partial'
             ? 'Dieser Bereich ist in Entwicklung. Einige Funktionen sind schon nutzbar, weitere folgen Schritt für Schritt.'
-            : 'Dieser Bereich ist in Planung. Als Beta-Nutzer kannst du mitbestimmen, was zuerst kommt.'}
+            : cat.status === 'soon'
+              ? 'Dieser Bereich kommt demnächst. Als Beta-Nutzer kannst du mitbestimmen, was zuerst kommt.'
+              : 'Dieser Bereich ist in Planung. Als Beta-Nutzer kannst du mitbestimmen, was zuerst kommt.'}
           {' '}<a href="mailto:feedback@lunafamily.de" class="underline font-medium">Feedback geben →</a>
         </p>
       </div>

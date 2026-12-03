@@ -71,11 +71,11 @@ const VARIANTEN = [
 // Die Roadmap folgt dem Status der Module in data/features.ts.
 const titlesWith = (...statuses: Status[]) =>
   CATEGORIES.filter((c) => statuses.includes(c.status)).map((c) => {
-    const zusatz = [c.status === 'partial' ? 'teilweise' : '', nurOnprem(c) ? 'nur On-Premise' : ''].filter(Boolean);
+    const zusatz = [c.status === 'partial' ? 'in Entwicklung' : '', nurOnprem(c) ? 'nur On-Premise' : ''].filter(Boolean);
     return zusatz.length ? `${c.title} (${zusatz.join(', ')})` : c.title;
   });
-const ROADMAP_DONE = titlesWith('available', 'partial');
-const ROADMAP_SOON = titlesWith('soon');
+const ROADMAP_DONE = titlesWith('available');
+const ROADMAP_SOON = titlesWith('partial', 'soon');
 const ROADMAP_PLANNED = titlesWith('planned');
 
 ---
