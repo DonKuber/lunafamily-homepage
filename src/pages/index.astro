@@ -65,6 +65,7 @@ const VARIANTEN = [
       `Alle Module – auch ${ONPREM_NAMEN.join(', ')}`,
       'Für private Haushalte',
     ],
+    link: { href: '/onpremise', text: 'So installiert ihr LunaFamily zu Hause' },
   },
 ];
 
@@ -360,6 +361,15 @@ const ROADMAP_PLANNED = titlesWith('planned');
                 </li>
               ))}
             </ul>
+            {v.link && (
+              <div class="mt-auto pt-6">
+                <a href={v.link.href}
+                   class="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                  {v.link.text}
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.arrowRight} /></svg>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       ))}
