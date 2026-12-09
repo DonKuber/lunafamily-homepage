@@ -102,6 +102,7 @@ const de = {
       ],
       alle: (namen: string) => `Alle Module – auch ${namen}`,
       privat: 'Für private Haushalte',
+      anleitung: 'So installiert ihr LunaFamily zu Hause',
     },
   },
   beta: {
@@ -255,6 +256,7 @@ const en: Texte = {
       ],
       alle: (namen: string) => `All modules – including ${namen}`,
       privat: 'For private households',
+      anleitung: 'How to install LunaFamily at home (in German)',
     },
   },
   beta: {

@@ -1,0 +1,290 @@
+---
+// /onpremise — Anleitung für die On-Premise-Installation.
+// Die Adresse /onpremise ist fest: Installer und README verlinken hierher.
+// ENTWURF (Betreiber 2026-12-09): nicht veröffentlicht, bis der Betreiber freigibt.
+import Base from '../layouts/Base.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteScripts from '../components/SiteScripts.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import { IC } from '../data/icons';
+import { CATEGORIES, ONPREM } from '../data/features';
+
+// ─── Adressen an EINER Stelle ────────────────────────────────────────────────
+// get.lunafamily.eu leitet auf die Releases des öffentlichen Repos weiter.
+// TODO(Betreiber): Die genauen Download-Pfade stehen noch nicht fest — hier ändern.
+const INSTALL_URL = 'https://get.lunafamily.eu/install.sh';
+const INSTALL_DATEI = INSTALL_URL.split('/').pop() ?? 'install.sh';
+const REPO_URL = 'https://github.com/LunaFamily-AI/LunaFamily';
+const RELEASES_URL = `${REPO_URL}/releases`;
+const SUPPORT_MAIL = 'support@lunafamily.eu';
+// Prüf-Identität der keyless signierten Images (Sigstore/OIDC)
+const SIGNIER_IDENTITAET = '^https://github.com/LunaFamily-AI/LunaFamily/\\.github/workflows/onprem-signieren\\.yml@refs/heads/main$';
+const SIGNIER_ISSUER = 'https://token.actions.githubusercontent.com';
+
+// Module, die es nur On-Premise gibt (aus data/features.ts)
+const NUR_ONPREM = CATEGORIES.flatMap((c) => [
+  ...(c.onpremOnly ? [c.title] : []),
+  ...(c.onpremFeatures ?? []),
+]);
+
+const CMD_HERUNTERLADEN = `curl -fsSLO ${INSTALL_URL}`;
+const CMD_PRUEFEN = `sha256sum ${INSTALL_DATEI}\nless ${INSTALL_DATEI}`;
+const CMD_AUSFUEHREN = `sudo bash ${INSTALL_DATEI}`;
+const CMD_DOMAIN = `sudo bash ${INSTALL_DATEI} --domain familie.example.de --email ihr@example.de`;
+const CMD_KURZ = `curl -fsSL ${INSTALL_URL} | sudo bash`;
+const CMD_COSIGN = `for i in backend frontend migrate ocr; do
+  cosign verify ghcr.io/lunafamily-ai/lunafamily-$i:onprem \\
+    --certificate-identity-regexp '${SIGNIER_IDENTITAET}' \\
+    --certificate-oidc-issuer ${SIGNIER_ISSUER}
+done`;
+
+const VORAUSSETZUNGEN = [
+  { titel: 'Linux, 64 Bit', text: 'Ein Rechner mit Linux auf amd64 oder arm64, zum Beispiel ein Mini-PC, ein NAS oder ein gemieteter Server.' },
+  { titel: 'Mindestens 4 GB Arbeitsspeicher', text: 'Der mitgelieferte Virenscanner braucht allein etwa 1,5 GB.' },
+  { titel: 'Internetzugang', text: 'Für die Lizenzprüfung, die Signaturen des Virenscanners und Updates. Eure Familiendaten gehen dabei nicht hinaus.' },
+  { titel: 'Docker mit Compose v2', text: 'Fehlt Docker, bietet der Installer an, es für euch einzurichten.' },
+];
+
+const BLEIBT = [
+  'Alle Inhalte eurer Familie: Termine, Aufgaben, Dokumente, Finanzen, Gesundheitsdaten, Nachrichten',
+  'Konten, Passwörter und Schlüssel',
+  'Sicherungen, verschlüsselt auf eurem Server',
+];
+const GEHT_RAUS = [
+  'Einmal am Tag die Lizenzprüfung, nur mit technischen Kennungen',
+  'Abruf von Updates und deren Signaturprüfung',
+  'Abruf der Virensignaturen für den Virenscanner',
+  'E-Mails nur, wenn ihr selbst einen Mailversand einrichtet',
+];
+
+const btnPrimary = 'inline-flex items-center justify-center gap-2 bg-foreground text-background hover:bg-foreground/90 font-semibold px-5 py-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const link = 'font-semibold text-foreground underline underline-offset-2 hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded-sm';
+---
+
+<Base
+  title="LunaFamily On-Premise – auf eurem eigenen Server installieren"
+  description="So installiert ihr LunaFamily auf eurem eigenen Server: herunterladen, prüfen, ausführen. Eure Familiendaten bleiben bei euch zu Hause."
+>
+
+<SiteNav />
+
+<main class="pt-16">
+
+  <!-- ─── Einstieg ──────────────────────────────────────────────────────────── -->
+  <section class="px-4 sm:px-6 pt-12 sm:pt-16 pb-12" aria-labelledby="onprem-heading">
+    <div class="max-w-3xl mx-auto">
+      <p class="inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full border text-xs font-semibold bg-card border-border text-foreground">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.server} /></svg>
+        LunaFamily On-Premise
+      </p>
+      <h1 id="onprem-heading" class="font-display text-4xl sm:text-5xl font-bold text-foreground mb-6 leading-[1.1] hyphens-auto break-words">
+        So installiert ihr LunaFamily zu Hause
+      </h1>
+      <p class="text-lg text-muted-foreground leading-relaxed mb-4">
+        Mit der On-Premise-Version läuft LunaFamily auf eurem eigenen Server. Eure Familiendaten
+        bleiben bei euch, wir haben keinen Zugriff darauf. Die Installation dauert wenige Minuten:
+        herunterladen, prüfen, ausführen. Das Konto für eure Familie legt ihr danach direkt im
+        Einrichtungsassistenten an.
+      </p>
+      <p class="text-muted-foreground leading-relaxed">
+        Nur in der On-Premise-Version gibt es
+        {NUR_ONPREM.map((name, i) => (
+          <>
+            {i > 0 && (i === NUR_ONPREM.length - 1 ? ' und ' : ', ')}
+            <span class={`inline-block px-1.5 py-0.5 rounded-full border text-xs font-semibold whitespace-nowrap ${ONPREM.cls}`}>{name}</span>{i === NUR_ONPREM.length - 1 && '.'}
+          </>
+        ))}
+        {' '}<a href="/#funktionen" class={link}>Alle Funktionen im Überblick</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── Voraussetzungen ───────────────────────────────────────────────────── -->
+  <section class="px-4 sm:px-6 py-14 bg-muted/20" aria-labelledby="voraussetzungen-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="voraussetzungen-heading" class="font-display text-3xl font-bold text-foreground mb-6">Was ihr braucht</h2>
+      <ul class="grid sm:grid-cols-2 gap-4">
+        {VORAUSSETZUNGEN.map((v) => (
+          <li class="p-5 rounded-kachel border border-border bg-card">
+            <p class="flex items-start gap-2.5 font-semibold text-foreground mb-1">
+              <svg class="w-5 h-5 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.checkCheck} /></svg>
+              {v.titel}
+            </p>
+            <p class="text-sm text-muted-foreground leading-relaxed">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─── Installation ──────────────────────────────────────────────────────── -->
+  <section id="installation" class="scroll-mt-16 px-4 sm:px-6 py-14" aria-labelledby="installation-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="installation-heading" class="font-display text-3xl font-bold text-foreground mb-3">Installation in vier Schritten</h2>
+      <p class="text-muted-foreground leading-relaxed mb-8">
+        Die Befehle gebt ihr im Terminal eures Servers ein. Der Installer kümmert sich um Datenbank,
+        Verschlüsselung, Virenscanner und Start.
+      </p>
+
+      <ol class="space-y-10 list-none">
+        <li>
+          <h3 class="font-display text-xl font-semibold text-foreground mb-2">1. Herunterladen</h3>
+          <p class="text-muted-foreground leading-relaxed">Ladet das Installationsskript in den aktuellen Ordner:</p>
+          <CodeBlock code={CMD_HERUNTERLADEN} label="Befehl: Installer herunterladen" />
+        </li>
+
+        <li>
+          <h3 class="font-display text-xl font-semibold text-foreground mb-2">2. Prüfen</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            Berechnet die Prüfsumme und vergleicht sie mit der Angabe auf der
+            <a href={RELEASES_URL} class={link} rel="noopener">Release-Seite bei GitHub</a>.
+            Stimmen beide überein, ist die Datei unverändert. Wer mag, liest das Skript vorher in Ruhe durch.
+          </p>
+          <!-- TODO(Betreiber): Prüfweg festlegen, sobald die Release-Dateien feststehen
+               (z. B. veröffentlichte SHA-256-Datei oder signierte Prüfsumme mit cosign verify-blob). -->
+          <CodeBlock code={CMD_PRUEFEN} label="Befehl: Prüfsumme berechnen und Skript ansehen" />
+        </li>
+
+        <li>
+          <h3 class="font-display text-xl font-semibold text-foreground mb-2">3. Ausführen</h3>
+          <p class="text-muted-foreground leading-relaxed">Startet den Installer mit Administratorrechten:</p>
+          <CodeBlock code={CMD_AUSFUEHREN} label="Befehl: Installer ausführen" />
+          <p class="text-muted-foreground leading-relaxed">
+            Ohne weitere Angabe ist LunaFamily danach im Heimnetz verschlüsselt unter
+            <code class="px-1 rounded bg-muted text-foreground text-sm">https://&lt;Adresse-eures-Servers&gt;</code>
+            erreichbar. Der Browser warnt beim ersten Aufruf einmal, weil das Zertifikat von eurem
+            eigenen Server stammt. Habt ihr eine eigene Domain, bekommt ihr ein öffentlich
+            anerkanntes Zertifikat:
+          </p>
+          <CodeBlock code={CMD_DOMAIN} label="Befehl: Installer mit eigener Domain ausführen" />
+        </li>
+
+        <li>
+          <h3 class="font-display text-xl font-semibold text-foreground mb-2">4. Einrichten im Browser</h3>
+          <p class="text-muted-foreground leading-relaxed">
+            Öffnet die Adresse, die der Installer am Ende anzeigt. Der Einrichtungsassistent fragt
+            zuerst nach dem Einrichtungscode aus dem Terminal. Danach gebt ihr eure E-Mail-Adresse ein,
+            bestätigt sie mit dem Code, den ihr per E-Mail bekommt, und legt eure Familie an. Fertig.
+          </p>
+        </li>
+      </ol>
+
+      <div class="mt-12 p-5 rounded-kachel border border-border bg-muted/40">
+        <h3 class="font-display text-lg font-semibold text-foreground mb-2">Kurzweg in einer Zeile</h3>
+        <p class="text-muted-foreground leading-relaxed">
+          Bequemer geht es mit einem einzigen Befehl. Dabei läuft das Skript allerdings sofort,
+          ohne dass ihr es vorher prüfen könnt.
+        </p>
+        <CodeBlock code={CMD_KURZ} label="Befehl: Installer in einer Zeile herunterladen und ausführen" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Was bei euch bleibt ───────────────────────────────────────────────── -->
+  <section class="px-4 sm:px-6 py-14 bg-muted/20" aria-labelledby="daten-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="daten-heading" class="font-display text-3xl font-bold text-foreground mb-6">Was bei euch bleibt</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="p-5 rounded-kachel border border-border bg-card">
+          <h3 class="font-semibold text-foreground mb-3">Auf eurem Server</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground leading-relaxed list-disc pl-5">
+            {BLEIBT.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+        <div class="p-5 rounded-kachel border border-border bg-card">
+          <h3 class="font-semibold text-foreground mb-3">Was euer Server nach außen schickt</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground leading-relaxed list-disc pl-5">
+            {GEHT_RAUS.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Updates ───────────────────────────────────────────────────────────── -->
+  <section id="updates" class="scroll-mt-16 px-4 sm:px-6 py-14" aria-labelledby="updates-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="updates-heading" class="font-display text-3xl font-bold text-foreground mb-4">Updates</h2>
+      <p class="text-muted-foreground leading-relaxed mb-4">
+        Euer Server schaut regelmäßig nach, ob es eine neue Version gibt. Was dann passiert, legt ihr
+        in LunaFamily unter <strong class="text-foreground">Einstellungen → System-Update</strong> fest:
+      </p>
+      <ul class="space-y-2 text-muted-foreground leading-relaxed list-disc pl-5 mb-4">
+        <li><strong class="text-foreground">Nur benachrichtigen</strong> (Vorgabe): Ihr bekommt einen Hinweis und entscheidet selbst.</li>
+        <li><strong class="text-foreground">Automatisch</strong>: Das Update läuft in einem Zeitfenster, das ihr wählt, zum Beispiel nachts.</li>
+      </ul>
+      <p class="text-muted-foreground leading-relaxed">
+        Vor jedem Update prüft euer Server die Signatur der neuen Version und legt eine Sicherung an.
+        Stimmt die Signatur nicht, wird nichts installiert.
+      </p>
+
+      <h3 class="font-display text-xl font-semibold text-foreground mt-10 mb-2">Signatur selbst prüfen</h3>
+      <p class="text-muted-foreground leading-relaxed">
+        Die Programmpakete werden beim Bau öffentlich nachvollziehbar signiert. Mit
+        <a href="https://docs.sigstore.dev/cosign/system_config/installation/" class={link} rel="noopener">cosign</a>
+        könnt ihr selbst prüfen, dass sie aus unserem
+        <a href={REPO_URL} class={link} rel="noopener">öffentlichen Repository</a> stammen:
+      </p>
+      <CodeBlock code={CMD_COSIGN} label="Befehl: Signaturen der Programmpakete prüfen" />
+    </div>
+  </section>
+
+  <!-- ─── Lizenz ────────────────────────────────────────────────────────────── -->
+  <section id="lizenz" class="scroll-mt-16 px-4 sm:px-6 py-14 bg-muted/20" aria-labelledby="lizenz-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="lizenz-heading" class="font-display text-3xl font-bold text-foreground mb-4">Lizenz</h2>
+      <p class="text-muted-foreground leading-relaxed mb-4">
+        Euer Server prüft einmal am Tag seine Lizenz. Dabei überträgt er nur technische Kennungen,
+        zum Beispiel Installationskennung und Programmversion, keine Daten eurer Familie.
+      </p>
+      <p class="text-muted-foreground leading-relaxed">
+        Ist euer Server einmal offline, läuft er 7 Tage ganz normal weiter. Danach läuft er im
+        kostenlosen Umfang weiter; eure Daten bleiben lesbar und exportierbar.
+        <!-- TODO(Betreiber): Rückfall nach 7 Tagen bestätigen (Backend kennt FREE_TIER und LOCKED_EXPORT_ONLY). -->
+      </p>
+      <p class="text-muted-foreground leading-relaxed mt-4">LunaFamily On-Premise ist für private Haushalte gedacht.</p>
+    </div>
+  </section>
+
+  <!-- ─── Pakete und Preise ─────────────────────────────────────────────────── -->
+  <!-- Preise kommen aus dem ControlPanel -->
+  <!-- TODO(Betreiber): Pakete und Preise zur Bauzeit aus den versionierten Routen
+       des ControlPanels laden (wie die Rechtstexte in src/lib/fetchLegal.ts).
+       Keine Preise fest in den Seitentext schreiben. -->
+  <section id="preise" class="scroll-mt-16 px-4 sm:px-6 py-14" aria-labelledby="preise-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="preise-heading" class="font-display text-3xl font-bold text-foreground mb-4">Pakete und Preise</h2>
+      <div class="p-5 rounded-kachel border border-dashed border-border bg-card text-muted-foreground" data-lf-platzhalter="preise-aus-cp">
+        Hier erscheinen in Kürze die Pakete und Preise für LunaFamily On-Premise.
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Hilfe ─────────────────────────────────────────────────────────────── -->
+  <section class="px-4 sm:px-6 py-14 bg-muted/20" aria-labelledby="hilfe-heading">
+    <div class="max-w-3xl mx-auto">
+      <h2 id="hilfe-heading" class="font-display text-3xl font-bold text-foreground mb-4">Hilfe</h2>
+      <p class="text-muted-foreground leading-relaxed mb-6">
+        Klemmt es bei der Installation? Schreibt uns und schickt am besten die letzte Ausgabe des
+        Installers mit. Passwörter und Schlüssel gehören nicht in die E-Mail.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href={`mailto:${SUPPORT_MAIL}`} class={btnPrimary}>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.mail} /></svg>
+          {SUPPORT_MAIL}
+        </a>
+        <a href={REPO_URL} rel="noopener" class="inline-flex items-center justify-center gap-2 border border-border bg-card text-foreground hover:bg-muted font-semibold px-5 py-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground">
+          Öffentliches Repository bei GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<SiteFooter />
+
+<SiteScripts />
+
+</Base>
