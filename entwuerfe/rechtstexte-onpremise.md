@@ -83,8 +83,14 @@ Inhalte Ihrer Familie:
   öffentlichen Schlüssel der Installation.
 
 Technisch bedingt erhalten wir dabei die IP-Adresse, von der Ihr Server die
-Verbindung aufbaut. **[OFFEN]** Ob und wie lange der Lizenzserver IP-Adressen
-protokolliert, ist festzulegen und hier einzutragen.
+Verbindung aufbaut. Der Lizenzserver selbst speichert sie bei der normalen
+Prüfung nicht; nur bei Auffälligkeiten (z. B. Verdacht auf Manipulation,
+Erneuerung nach Ablauf) wird sie im Sicherheitsprotokoll vermerkt. Die
+Zugriffsprotokolle unseres Webservers enthalten IP-Adressen und werden nach
+etwa 15 Tagen gelöscht. **[OFFEN]** Ein zweites Zugriffsprotokoll (Webserver im
+Frontend-Container) ist derzeit nur in der Größe begrenzt (3 × 10 MB), ohne
+feste Frist — Frist festlegen und hier eintragen (Stand Befund 2026-12-10).
+**[OFFEN]** Speicherdauer der Sicherheitsprotokoll-Einträge.
 
 Zweck: Prüfung der Lizenz, Missbrauchs- und Manipulationsschutz, Anzeige des
 Softwarestands. Ist Ihr Server nicht erreichbar, läuft er 7 Tage unverändert
@@ -94,13 +100,17 @@ exportierbar.
 Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) und – für den
 Manipulationsschutz – Art. 6 Abs. 1 lit. f DSGVO. **[PRÜFEN: Anwalt/Betreiber]**
 
-**[OFFEN]** Speicherdauer der Lizenzprüfungen beim Anbieter.
+Gespeichert wird je Installation nur der jeweils letzte Stand (Zeitpunkt,
+Programmversion, Nutzerzahl, Update-Status, ggf. gemeldete veränderte
+Programmdateien), ohne Verlauf. **[OFFEN]** Diese Angaben bleiben derzeit so
+lange wie das Kundenkonto; Frist festlegen.
 
-**[OFFEN]** Die Lizenzdatei kann laut Code Kundenname und Abrechnungsangaben
-enthalten und wird bei der älteren Prüfung täglich vollständig mitgeschickt.
-Das sind keine Familieninhalte, aber personenbezogene Vertragsdaten. Die
-Homepage spricht bisher nur von „technischen Kennungen“. Formulierung oder
-Datenumfang angleichen.
+**[HINWEIS]** Die ältere Prüfung schickte die Lizenzdatei (ggf. mit
+Kundenname und Abrechnungsangaben) täglich mit; sie wurde laut Befund des
+Anbieters nie gespeichert oder protokolliert. Ab dem nächsten Release ist die
+neuere Prüfung („Lizenz v1“) Standard und sendet die Lizenzdatei nur noch
+einmalig beim Übergang. Den Abschnitt zur älteren Prüfung nach dem Release
+streichen oder als Ausnahme kennzeichnen.
 
 ### A.5 Abruf des Installers über get.lunafamily.eu (geplant)
 
