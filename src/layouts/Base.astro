@@ -88,12 +88,23 @@ const ogImageURL = ogFile ? new URL(`/og/${ogFile}.jpg`, Astro.site) : null;
     ></div>
     <script is:inline>
       (function () {
-        var url =
-          'https://control.theraluna.de/api/programs/homepage/v1/dcad9050-69ca-46bd-98e9-31ece3906af1/access-status';
+        // Zuerst die eigene Adresse (liefert nur {maintenance:{active, reason}},
+        // die CP-Adresse bleibt dem Browser verborgen); antwortet sie nicht,
+        // die bisherige Route des ControlPanels als Rückfall.
+        var quellen = [
+          'https://get.lunafamily.eu/wartung.json',
+          'https://control.theraluna.de/api/programs/homepage/v1/dcad9050-69ca-46bd-98e9-31ece3906af1/access-status',
+        ];
         var ctrl = 'AbortController' in window ? new AbortController() : null;
         var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
-        fetch(url, { credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
-          .then(function (r) { return r.ok ? r.json() : null; })
+        function holen(i) {
+          if (i >= quellen.length) return Promise.resolve(null);
+          return fetch(quellen[i], { credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { return d && d.maintenance ? d : holen(i + 1); })
+            .catch(function () { return ctrl && ctrl.signal.aborted ? null : holen(i + 1); });
+        }
+        holen(0)
           .then(function (d) {
             clearTimeout(timer);
             var w = d && d.maintenance;
