@@ -28,17 +28,30 @@ const inFeatures = current.startsWith('/funktionen/');
       <span class="hidden sm:inline-block ml-1 px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-700/60">BETA</span>
     </div>
     <div class="flex items-center gap-0.5 sm:gap-3 flex-shrink-0">
-      <div id="lf-features" class="md:mr-1">
+      <div id="lf-features" class="order-last md:order-none md:mr-1">
         <button id="lf-features-btn" type="button" aria-expanded="false" aria-controls="lf-features-panel"
                 class={`lf-features-btn inline-flex items-center gap-1.5 p-2 md:px-3.5 rounded-lg text-sm font-medium transition-colors ${inFeatures ? 'text-foreground' : 'text-muted-foreground'} hover:text-foreground hover:bg-muted`}>
-          <svg class="w-5 h-5 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.layoutGrid} /></svg>
-          <span class="sr-only md:not-sr-only">Funktionen</span>
+          <svg class="lf-icon-menu w-6 h-6 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <svg class="lf-icon-close w-6 h-6 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          <span class="sr-only md:hidden">Menü</span>
+          <span class="hidden md:inline">Funktionen</span>
           <svg class="lf-chevron hidden md:block w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.chevronDown} /></svg>
         </button>
 
         <div id="lf-features-panel" class="lf-panel" hidden>
           <div class="max-w-6xl mx-auto px-3 sm:px-6">
             <div class="lf-panel-card rounded-2xl border border-border bg-card overflow-hidden">
+              <!-- Nur am Handy: Konto-Knöpfe oben im Menü (in der Leiste ist dafür kein Platz) -->
+              <div class="md:hidden p-3 grid grid-cols-2 gap-2 border-b border-border">
+                <a href="https://app.lunafamily.eu/login" rel="noopener"
+                   class="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
+                  Anmelden
+                </a>
+                <a href="https://app.lunafamily.eu/register" rel="noopener"
+                   class="inline-flex items-center justify-center rounded-lg bg-primary hover:bg-primary/90 px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors">
+                  Registrieren
+                </a>
+              </div>
               <div class="grid lg:grid-cols-[minmax(0,1fr)_19rem]">
                 <!-- Verfügbare Bereiche -->
                 <div class="p-3 sm:p-5 flex flex-col">
@@ -121,11 +134,11 @@ const inFeatures = current.startsWith('/funktionen/');
           <Fragment set:html={IC.sun} />
         </svg>
       </button>
-      <a href="https://app.lunafamily.eu/login" class="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">
+      <a href="https://app.lunafamily.eu/login" class="hidden md:inline text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">
         Anmelden
       </a>
       <a href="https://app.lunafamily.eu/register"
-         class="bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition-colors"
+         class="hidden md:inline-block bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition-colors"
          style="box-shadow:0 4px 12px rgba(196,162,101,.2)" rel="noopener">
         Registrieren
       </a>
@@ -161,6 +174,11 @@ const inFeatures = current.startsWith('/funktionen/');
   }
   .lf-features-btn[aria-expanded='true'] { color: rgb(var(--color-foreground)); background: rgb(var(--color-muted)); }
   .lf-features-btn[aria-expanded='true'] .lf-chevron { transform: rotate(180deg); }
+  .lf-features-btn .lf-icon-close { display: none; }
+  @media (max-width: 767px) {
+    .lf-features-btn[aria-expanded='true'] .lf-icon-menu { display: none; }
+    .lf-features-btn[aria-expanded='true'] .lf-icon-close { display: block; }
+  }
 </style>
 
 <script>
