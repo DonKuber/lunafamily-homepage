@@ -209,10 +209,9 @@ const ALL: Category[] = [
     slug: 'kommunikation',
     claim: 'Alles Wichtige, ohne Chat-Chaos.', icon: IC.mail, bereich: 'business', status: 'partial',
     title: 'Kommunikation', subtitle: 'Immer verbunden, egal wo',
-    features: ['Familien-Messenger mit Sprachnachrichten', 'Integrierter E-Mail-Client', 'Ankündigungen & Umfragen', 'Anrufliste & Briefe'],
-    intro: 'Nachrichten an die Familie, wichtige Ankündigungen und das Postfach für die Familien-E-Mails. Aus einer E-Mail wird mit einem Klick eine Aufgabe oder eine Wiedervorlage. Einige Funktionen sind bereits nutzbar, weitere folgen schrittweise.',
+    features: ['Integrierter E-Mail-Client', 'Ankündigungen & Umfragen', 'Anrufliste & Briefe'],
+    intro: 'Wichtige Ankündigungen und das Postfach für die Familien-E-Mails. Aus einer E-Mail wird mit einem Klick eine Aufgabe oder eine Wiedervorlage. Einige Funktionen sind bereits nutzbar, weitere folgen schrittweise.',
     highlights: [
-      { title: 'Familien-Messenger', text: 'Schnelle Absprachen ohne fremden Messenger – mit Erwähnungen, Sprachnachrichten und geplanten Nachrichten. Die Daten bleiben bei euch.' },
       { title: 'E-Mail-Client', text: 'Familienpostfächer direkt in LunaFamily lesen und beantworten, Anhänge gleich bei den Dokumenten ablegen.' },
       { title: 'Ankündigungen & Umfragen', text: 'Wichtiges für alle mit Lesebestätigung – und schnelle Umfragen, wenn die Familie entscheiden soll.' },
       { title: 'Aus E-Mail wird Aufgabe', text: 'Rechnung per Mail? Direkt als Wiedervorlage mit Frist anlegen.' },
