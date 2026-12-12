@@ -292,7 +292,6 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
             {PAKETE.map((p) => (
               <li class="p-5 rounded-kachel border border-border bg-card">
                 <h3 class="font-semibold text-foreground">{p.name}</h3>
-                {p.zusatz && <p class="text-xs font-semibold text-muted-foreground mt-0.5">Zusatzpaket</p>}
                 <p class="mt-2 text-foreground"><strong>{p.monatlich}</strong>{p.monatlich !== 'kostenlos' && ' im Monat'}</p>
                 {p.jaehrlich && <p class="text-sm text-muted-foreground">oder {p.jaehrlich} im Jahr</p>}
                 {p.beschreibung && <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{p.beschreibung}</p>}

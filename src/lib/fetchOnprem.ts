@@ -11,8 +11,6 @@ export interface OnpremPaket {
   beschreibung: string | null;
   monatlich: string;
   jaehrlich: string | null;
-  /** Hauptpaket oder Zusatzpaket */
-  zusatz: boolean;
 }
 
 export const onpremApp = APP;
@@ -58,13 +56,13 @@ interface CpPaket {
   displayOrder?: number | null;
 }
 
-/** Bruttopreise, wie sie Privatkunden zahlen; ohne Antwort eine leere Liste. */
+/** Bestellbare Hauptpakete mit Bruttopreisen; Zusatzpakete bucht man später in LunaFamily. Ohne Antwort leer. */
 export async function fetchOnpremPakete(): Promise<OnpremPaket[]> {
   const a = await hole<{ packages?: CpPaket[] }>('/packages');
   const preis = (wert: number, waehrung: string) =>
     new Intl.NumberFormat('de-DE', { style: 'currency', currency: waehrung }).format(wert);
   return (a?.packages ?? [])
-    .filter((p) => p.isActive !== false && typeof p.monthlyGrossPrice === 'number')
+    .filter((p) => p.isActive !== false && p.category === 'MAIN_PACKAGE' && typeof p.monthlyGrossPrice === 'number')
     .sort((x, y) => (x.displayOrder ?? 0) - (y.displayOrder ?? 0))
     .map((p) => {
       const waehrung = p.currency || 'EUR';
@@ -73,7 +71,6 @@ export async function fetchOnpremPakete(): Promise<OnpremPaket[]> {
         beschreibung: p.shortDescription ?? null,
         monatlich: p.monthlyGrossPrice ? preis(p.monthlyGrossPrice, waehrung) : 'kostenlos',
         jaehrlich: p.yearlyGrossPrice ? preis(p.yearlyGrossPrice, waehrung) : null,
-        zusatz: p.category !== 'MAIN_PACKAGE',
       };
     });
 }
