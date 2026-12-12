@@ -1,0 +1,265 @@
+---
+// Registrierung für LunaFamily On-Premise: E-Mail → 6-stelliger Code → Name und
+// Einwilligungen. Der Aktivierungscode kommt danach per E-Mail, nie auf die Seite.
+// Ob eine Adresse schon bekannt ist, verrät das CP nicht; die Texte hier auch nicht.
+import { onpremApp, onpremBasis } from '../lib/fetchOnprem';
+
+const feld = 'mt-1 w-full rounded-lg border border-border bg-background text-foreground px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground aria-[invalid=true]:border-foreground aria-[invalid=true]:border-2';
+const knopf = 'inline-flex items-center justify-center bg-foreground text-background hover:bg-foreground/90 font-semibold px-5 py-2.5 rounded-lg transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const textKnopf = 'font-semibold text-foreground underline underline-offset-2 hover:no-underline disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground rounded-sm';
+---
+
+<div id="lf-onprem-reg" data-basis={onpremBasis ?? ''} data-app={onpremApp} class="p-5 sm:p-6 rounded-kachel border border-border bg-card">
+  <p data-ohne class="text-muted-foreground leading-relaxed">
+    Die Registrierung auf dieser Seite ist gerade nicht möglich. Ihr könnt trotzdem loslegen:
+    Installiert LunaFamily ohne Aktivierungscode und registriert euch danach im Einrichtungsassistenten.
+  </p>
+
+  <div data-fehler role="alert" tabindex="-1" hidden class="mb-4 p-3 rounded-lg border-2 border-foreground text-foreground text-sm focus:outline-none"></div>
+
+  <form data-schritt="email" hidden novalidate>
+    <h3 tabindex="-1" class="font-display text-xl font-semibold text-foreground mb-2 focus:outline-none">E-Mail-Adresse</h3>
+    <p class="text-sm text-muted-foreground mb-4">Wir schicken euch einen 6-stelligen Code, um die Adresse zu bestätigen.</p>
+    <label class="block text-sm font-semibold text-foreground">E-Mail-Adresse
+      <input name="email" type="email" required maxlength="254" autocomplete="email" class={feld} />
+    </label>
+    <button type="submit" class={`${knopf} mt-5`}>Code anfordern</button>
+  </form>
+
+  <form data-schritt="daten" hidden novalidate>
+    <h3 tabindex="-1" class="font-display text-xl font-semibold text-foreground mb-2 focus:outline-none">Code und Name</h3>
+    <p class="text-sm text-muted-foreground mb-4">
+      Wir haben eine E-Mail an <strong data-adresse class="text-foreground [overflow-wrap:anywhere]"></strong> geschickt.
+      Der Code gilt 30 Minuten. Steht kein Code in der E-Mail, erklärt sie, wie es für euch weitergeht.
+    </p>
+    <label class="block text-sm font-semibold text-foreground">6-stelliger Code
+      <input name="code" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" class={`${feld} max-w-[12rem] tracking-widest`} />
+    </label>
+    <div class="grid sm:grid-cols-2 gap-4 mt-4">
+      <label class="block text-sm font-semibold text-foreground">Vorname
+        <input name="firstName" type="text" required maxlength="100" autocomplete="given-name" class={feld} />
+      </label>
+      <label class="block text-sm font-semibold text-foreground">Nachname
+        <input name="lastName" type="text" required maxlength="100" autocomplete="family-name" class={feld} />
+      </label>
+    </div>
+    <fieldset class="mt-6">
+      <legend class="text-sm font-semibold text-foreground mb-3">Bitte lesen und bestätigen</legend>
+      <div data-punkte class="space-y-4"></div>
+    </fieldset>
+    <button type="submit" class={`${knopf} mt-6`}>Registrieren</button>
+    <p class="mt-4 text-sm flex flex-wrap gap-x-5 gap-y-2">
+      <button type="button" data-neu class={textKnopf}>Neuen Code anfordern</button>
+      <button type="button" data-zurueck class={textKnopf}>Andere E-Mail-Adresse</button>
+    </p>
+  </form>
+
+  <div data-schritt="fertig" hidden>
+    <h3 tabindex="-1" class="font-display text-xl font-semibold text-foreground mb-2 focus:outline-none">Geschafft, schaut in euer Postfach</h3>
+    <p class="text-muted-foreground leading-relaxed">
+      Ihr bekommt gleich eine E-Mail mit eurem Aktivierungscode. Er gilt 14 Tage. Mit ihm installiert ihr
+      LunaFamily wie unten beschrieben.
+    </p>
+  </div>
+
+  <p data-status role="status" aria-live="polite" class="mt-4 text-sm text-muted-foreground"></p>
+  <noscript><p class="mt-4 text-sm text-muted-foreground">Für dieses Formular braucht ihr JavaScript.</p></noscript>
+</div>
+
+<template id="lf-onprem-punkt">
+  <div>
+    <label class="flex items-start gap-3 text-sm text-foreground">
+      <input type="checkbox" required class="mt-0.5 h-5 w-5 flex-shrink-0 accent-current focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground" />
+      <span></span>
+    </label>
+    <details class="ml-8 mt-1 text-sm">
+      <summary class="cursor-pointer underline underline-offset-2 text-foreground"></summary>
+      <div tabindex="0" role="region" class="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg border border-border bg-background p-3 text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground"></div>
+    </details>
+  </div>
+</template>
+
+<script>
+  import { punkteAus, type LegalAntwort, type Punkt } from '../lib/onpremEinwilligungen';
+
+  const wurzel = document.getElementById('lf-onprem-reg');
+  const basis = wurzel?.dataset.basis;
+  if (wurzel && basis) starten(wurzel, basis, wurzel.dataset.app ?? '');
+
+  async function starten(el: HTMLElement, basis: string, app: string) {
+    const $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s) as T;
+    const schritte = [...el.querySelectorAll<HTMLElement>('[data-schritt]')];
+    const fEmail = $<HTMLFormElement>('form[data-schritt="email"]');
+    const fDaten = $<HTMLFormElement>('form[data-schritt="daten"]');
+    const fehlerBox = $('[data-fehler]');
+    const status = $('[data-status]');
+    let punkte: Punkt[] = [];
+    let email = '';
+
+    class Abgelehnt extends Error {
+      constructor(readonly status: number, readonly warten: number | null) {
+        super(`HTTP ${status}`);
+      }
+    }
+    async function senden(pfad: string, rumpf: unknown) {
+      const res = await fetch(`${basis}/self-service/${pfad}`, {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rumpf),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (res.ok) return;
+      const b = (await res.json().catch(() => ({}))) as { wartenSekunden?: unknown };
+      const s = Number(b.wartenSekunden ?? res.headers.get('Retry-After'));
+      throw new Abgelehnt(res.status, Number.isFinite(s) && s > 0 ? Math.ceil(s) : null);
+    }
+    async function rechtstexteLaden(): Promise<boolean> {
+      const res = await fetch(`${basis}/legal?appIdentifier=${encodeURIComponent(app)}`, {
+        credentials: 'omit',
+        cache: 'no-cache',
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { punkte: neu, fehlend } = punkteAus((await res.json()) as LegalAntwort);
+      if (fehlend.length) {
+        console.warn('[onprem] Rechtstexte fehlen im ControlPanel:', fehlend.join(', '));
+        return false;
+      }
+      punkte = neu;
+      const ziel = $('[data-punkte]');
+      const vorlage = document.getElementById('lf-onprem-punkt') as HTMLTemplateElement;
+      ziel.replaceChildren(
+        ...punkte.map((p) => {
+          const n = vorlage.content.cloneNode(true) as DocumentFragment;
+          (n.querySelector('input') as HTMLInputElement).name = p.type;
+          (n.querySelector('label span') as HTMLElement).textContent = p.haekchen;
+          (n.querySelector('summary') as HTMLElement).textContent = `${p.titel} lesen`;
+          const text = n.querySelector('[role=region]') as HTMLElement;
+          text.setAttribute('aria-label', p.titel);
+          text.textContent = p.text;
+          return n;
+        }),
+      );
+      return true;
+    }
+
+    function zeige(name: string) {
+      for (const s of schritte) s.hidden = s.dataset.schritt !== name;
+      fehler('');
+    }
+    function weiterZu(name: string) {
+      zeige(name);
+      $(`[data-schritt="${name}"] h3`).focus();
+    }
+    function fehler(text: string) {
+      fehlerBox.textContent = text;
+      fehlerBox.hidden = !text;
+      if (text) fehlerBox.focus();
+    }
+    function pruefen(form: HTMLFormElement): boolean {
+      const felder = [...form.querySelectorAll<HTMLInputElement>('input')];
+      const falsch = felder.filter((f) => {
+        const ok = f.checkValidity() && (f.type === 'checkbox' || f.value.trim() !== '');
+        f.setAttribute('aria-invalid', String(!ok));
+        return !ok;
+      });
+      if (!falsch.length) return true;
+      fehler(
+        falsch[0].type === 'checkbox'
+          ? 'Bitte bestätigt alle Punkte.'
+          : `Bitte prüft das Feld „${falsch[0].closest('label')?.firstChild?.textContent?.trim()}“.`,
+      );
+      falsch[0].focus();
+      return false;
+    }
+    function meldung(e: unknown): string {
+      if (e instanceof Abgelehnt) {
+        if (e.status === 429)
+          return `Das waren zu viele Versuche. Bitte wartet ${e.warten ? `${e.warten} Sekunden` : 'einige Minuten'} und versucht es noch einmal.`;
+        if (e.status === 400) return 'Der Code stimmt nicht oder ist abgelaufen. Bitte prüft ihn oder fordert einen neuen an.';
+      }
+      return 'Das hat gerade nicht geklappt. Bitte versucht es in ein paar Minuten noch einmal.';
+    }
+    /** Knopf sperren, Aufruf ausführen, Fehler anzeigen. */
+    async function ausfuehren(form: HTMLFormElement, tun: () => Promise<void>, beiFehler = meldung) {
+      const knoepfe = [...form.querySelectorAll('button')];
+      fehler('');
+      status.textContent = 'Einen Moment bitte …';
+      for (const k of knoepfe) k.disabled = true;
+      try {
+        await tun();
+      } catch (e) {
+        fehler(beiFehler(e));
+      } finally {
+        status.textContent = '';
+        for (const k of knoepfe) k.disabled = false;
+      }
+    }
+    const codeAnfordern = () => senden('register/start', { email, appIdentifier: app, language: 'de' });
+    const meldungStart = (e: unknown) =>
+      e instanceof Abgelehnt && e.status === 400 ? 'Bitte prüft die E-Mail-Adresse.' : meldung(e);
+
+    fEmail.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!pruefen(fEmail)) return;
+      email = (fEmail.elements.namedItem('email') as HTMLInputElement).value.trim();
+      void ausfuehren(
+        fEmail,
+        async () => {
+          await codeAnfordern();
+          $('[data-adresse]').textContent = email;
+          weiterZu('daten');
+        },
+        meldungStart,
+      );
+    });
+    $('[data-neu]').addEventListener('click', () => {
+      void ausfuehren(fDaten, codeAnfordern, meldungStart).then(() => {
+        if (fehlerBox.hidden) status.textContent = 'Wir haben euch eine neue E-Mail geschickt.';
+      });
+    });
+    $('[data-zurueck]').addEventListener('click', () => weiterZu('email'));
+
+    fDaten.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!pruefen(fDaten)) return;
+      const wert = (n: string) => (fDaten.elements.namedItem(n) as HTMLInputElement).value.trim();
+      const acceptedAt = new Date().toISOString();
+      void ausfuehren(fDaten, async () => {
+        try {
+          await senden('register/complete', {
+            email,
+            code: wert('code').replace(/\s/g, ''),
+            firstName: wert('firstName'),
+            lastName: wert('lastName'),
+            gdprConsent: true,
+            appIdentifier: app,
+            language: 'de',
+            consents: punkte.map((p) => ({ type: p.type, version: p.version, acceptedAt, policyHash: p.hash })),
+          });
+        } catch (e) {
+          // 422: Ein Text hat inzwischen eine neue Fassung. Der Code bleibt gültig.
+          if (e instanceof Abgelehnt && e.status === 422 && (await rechtstexteLaden())) {
+            fehler('Einer der Texte wurde gerade geändert. Bitte lest und bestätigt die neue Fassung.');
+            return;
+          }
+          throw e;
+        }
+        fDaten.reset();
+        fEmail.reset();
+        weiterZu('fertig');
+      });
+    });
+
+    // Ohne vollständige Rechtstexte bleibt der Hinweis auf den Assistenten stehen.
+    try {
+      if (!(await rechtstexteLaden())) return;
+    } catch (e) {
+      console.warn('[onprem] Rechtstexte nicht geladen:', e);
+      return;
+    }
+    $('[data-ohne]').hidden = true;
+    zeige('email');
+  }
+</script>
