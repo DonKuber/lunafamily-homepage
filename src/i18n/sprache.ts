@@ -27,11 +27,8 @@ export function link(sprache: Sprache, pfad: string): string {
   return pfad === '/' ? `/${sprache}/` : `/${sprache}${pfad.startsWith('/') ? '' : '/'}${pfad}`;
 }
 
-/**
- * Rechtstexte gibt es vorerst nur auf Deutsch (CP liefert sie je Programm;
- * eine Übersetzung nur mit dem Ja des Betreibers je Text). Andere Sprachen
- * verlinken die deutsche Fassung und sagen das dazu.
- */
-export function rechtstextLink(_sprache: Sprache, pfad: '/impressum' | '/datenschutz' | '/agb'): string {
-  return pfad;
+/** Seiten, die es in jeder Sprache gibt (Sprachwechsel auf dieselbe Seite, hreflang). */
+export function istZweisprachig(basis: string): boolean {
+  const p = basis.replace(/\/$/, '');
+  return p === '' || /^\/funktionen\/[^/]+$/.test(p) || ['/impressum', '/datenschutz', '/agb'].includes(p);
 }

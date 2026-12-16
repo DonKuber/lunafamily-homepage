@@ -1,12 +1,10 @@
 ---
-import { link, rechtstextLink, type Sprache } from '../i18n/sprache';
+import { link, type Sprache } from '../i18n/sprache';
 import { TEXTE } from '../i18n/texte';
 
 interface Props { sprache?: Sprache }
 const { sprache = 'de' } = Astro.props;
 const t = TEXTE[sprache];
-// Rechtstexte gibt es vorerst nur auf Deutsch; die Links sagen das dazu.
-const deutsch = sprache === 'de' ? undefined : 'de';
 ---
 <!-- ─── Footer ────────────────────────────────────────────────────────────── -->
 <footer class="border-t border-border py-10 px-4 sm:px-6" role="contentinfo">
@@ -20,8 +18,8 @@ const deutsch = sprache === 'de' ? undefined : 'de';
       </div>
       <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label={t.footer.navigation}>
         <a href={link(sprache, '/#funktionen')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.allgemein.funktionen}</a>
-        <a href={rechtstextLink(sprache, '/impressum')} hreflang={deutsch} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.impressum}{t.allgemein.inDeutsch}</a>
-        <a href={rechtstextLink(sprache, '/datenschutz')} hreflang={deutsch} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.datenschutz}{t.allgemein.inDeutsch}</a>
+        <a href={link(sprache, '/impressum')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.impressum}</a>
+        <a href={link(sprache, '/datenschutz')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.datenschutz}</a>
         <a href="https://app.lunafamily.eu/login"    class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.anmelden}</a>
         <a href="https://app.lunafamily.eu/register" class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.registrieren}</a>
       </nav>

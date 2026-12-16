@@ -1,7 +1,7 @@
 ---
 import { IC } from '../data/icons';
 import { BEREICH_KLASSEN, kategorien, nurOnprem, onpremIn, statusIn, veroeffentlicht } from '../data/features';
-import { SPRACHEN, SPRACHNAME, link, ohneSprache, type Sprache } from '../i18n/sprache';
+import { SPRACHEN, SPRACHNAME, istZweisprachig, link, ohneSprache, type Sprache } from '../i18n/sprache';
 import { TEXTE } from '../i18n/texte';
 
 interface Props { sprache?: Sprache }
@@ -20,8 +20,8 @@ const current = Astro.url.pathname.replace(/\/$/, '');
 const basis = ohneSprache(Astro.url.pathname).replace(/\/$/, '');
 const inFeatures = basis.startsWith('/funktionen/');
 // Sprachwechsel auf dieselbe Seite, wenn es sie in beiden Sprachen gibt
-// (Startseite, Bereichsseiten); sonst auf die Startseite der anderen Sprache.
-const zweisprachig = basis === '' || /^\/funktionen\/[^/]+$/.test(basis);
+// (Startseite, Bereichsseiten, Rechtstexte); sonst auf die Startseite der anderen Sprache.
+const zweisprachig = istZweisprachig(basis);
 const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
   sprache: s,
   href: link(s, zweisprachig ? basis || '/' : '/'),

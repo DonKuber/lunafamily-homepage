@@ -16,7 +16,13 @@ const de = {
     startseite: 'LunaFamily Startseite',
     feedback: 'Feedback geben →',
     sprache: 'Sprache',
-    inDeutsch: '',
+  },
+  recht: {
+    zurueck: 'Zurück zur Startseite',
+    stand: 'Stand',
+    impressum: { titel: 'Impressum', beschreibung: 'Impressum von LunaFamily.' },
+    datenschutz: { titel: 'Datenschutzerklärung', beschreibung: 'Datenschutzerklärung von LunaFamily.' },
+    agb: { titel: 'AGB', beschreibung: 'Allgemeine Geschäftsbedingungen von LunaFamily.' },
   },
   nav: {
     heute: 'Das kann LunaFamily heute',
@@ -158,7 +164,13 @@ const en: Texte = {
     startseite: 'LunaFamily home page',
     feedback: 'Give feedback →',
     sprache: 'Language',
-    inDeutsch: ' (in German)',
+  },
+  recht: {
+    zurueck: 'Back to the home page',
+    stand: 'Last updated',
+    impressum: { titel: 'Legal notice', beschreibung: 'Legal notice of LunaFamily.' },
+    datenschutz: { titel: 'Privacy policy', beschreibung: 'Privacy policy of LunaFamily.' },
+    agb: { titel: 'Terms and conditions', beschreibung: 'Terms and conditions of LunaFamily.' },
   },
   nav: {
     heute: 'What LunaFamily can do today',
