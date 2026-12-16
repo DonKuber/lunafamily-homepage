@@ -144,7 +144,7 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
         </div>
       </div>
       {andere.map((a) => (
-        <a href={a.href} hreflang={a.sprache} lang={a.sprache} title={t.nav.spracheWechseln} aria-label={`${t.allgemein.sprache}: ${SPRACHNAME[a.sprache]}`}
+        <a href={a.href} hreflang={a.sprache} lang={a.sprache} data-lf-sprache={a.sprache} title={t.nav.spracheWechseln} aria-label={`${t.allgemein.sprache}: ${SPRACHNAME[a.sprache]}`}
            class="px-2 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
           {a.sprache}
         </a>

@@ -29,6 +29,9 @@ const alternativen = zweisprachig
   ? SPRACHEN.map((s) => ({ sprache: s, href: new URL(link(s, basis), Astro.site) }))
   : [];
 
+// Ziel je Sprache für die automatische Sprachwahl (nur zweisprachige Seiten)
+const sprachZiele = zweisprachig ? Object.fromEntries(SPRACHEN.map((s) => [s, link(s, basis)])) : null;
+
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 // Nur verlinken, was es gibt — ein kaputtes Vorschaubild ist schlechter als keins.
 const ogFile = [ogImage, 'start'].find((name) => existsSync(join(process.cwd(), 'public', 'og', `${name}.jpg`)));
@@ -61,6 +64,36 @@ const ogImageURL = ogFile ? new URL(`/og/${ogFile}.jpg`, Astro.site) : null;
           : window.matchMedia('(prefers-color-scheme: dark)').matches;
         setTheme(isDark);
       })();
+    </script>
+    {sprachZiele && (
+      <script is:inline define:vars={{ sprachZiele, hier: sprache }}>
+        // Sprache automatisch: zuerst die gemerkte Wahl (nur nach Klick auf den
+        // Sprachumschalter gespeichert), sonst die Browsersprache. Kein Land,
+        // keine IP. Suchmaschinen bleiben auf der aufgerufenen Seite.
+        (function () {
+          var wahl = null;
+          try { wahl = localStorage.getItem('lf-sprache'); } catch (e) {}
+          if (!wahl) {
+            if (/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)) return;
+            var liste = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+            for (var i = 0; i < liste.length; i++) {
+              var code = String(liste[i]).toLowerCase().split('-')[0];
+              if (sprachZiele[code]) { wahl = code; break; }
+            }
+          }
+          if (wahl && wahl !== hier && sprachZiele[wahl]) {
+            location.replace(sprachZiele[wahl] + location.search + location.hash);
+          }
+        })();
+      </script>
+    )}
+    <script is:inline>
+      // Wahl im Sprachumschalter merken, damit die automatische Sprache sie respektiert
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[data-lf-sprache]') : null;
+        if (!a) return;
+        try { localStorage.setItem('lf-sprache', a.getAttribute('data-lf-sprache')); } catch (err) {}
+      });
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
