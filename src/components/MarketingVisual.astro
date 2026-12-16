@@ -5,15 +5,19 @@
 // Auf kleinen Bildschirmen ohne Drehung; die Chips stehen dann unter dem Bild.
 import CalloutChip from './Callout.astro';
 import PhoneFrame from './PhoneFrame.astro';
-import { shotByFile, type Visual } from '../data/features';
+import { beschriftet, shotByFile, type Visual } from '../data/features';
+import type { Sprache } from '../i18n/sprache';
 
 interface Props {
   visual: Visual;
   eager?: boolean;
+  sprache?: Sprache;
 }
-const { visual, eager = false } = Astro.props;
-const detail = shotByFile(visual.detail);
-const phone = visual.phone ? shotByFile(visual.phone) : null;
+const { visual, eager = false, sprache = 'de' } = Astro.props;
+const detailRoh = shotByFile(visual.detail);
+const detail = detailRoh && beschriftet(detailRoh, sprache);
+const phoneRoh = visual.phone ? shotByFile(visual.phone) : null;
+const phone = phoneRoh && beschriftet(phoneRoh, sprache);
 const loading = eager ? 'eager' : 'lazy';
 const portrait = detail ? detail.height > detail.width : false;
 const tilt = visual.tilt === 'right' ? '-7deg' : '7deg';

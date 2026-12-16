@@ -1,3 +1,13 @@
+---
+import { link, rechtstextLink, type Sprache } from '../i18n/sprache';
+import { TEXTE } from '../i18n/texte';
+
+interface Props { sprache?: Sprache }
+const { sprache = 'de' } = Astro.props;
+const t = TEXTE[sprache];
+// Rechtstexte gibt es vorerst nur auf Deutsch; die Links sagen das dazu.
+const deutsch = sprache === 'de' ? undefined : 'de';
+---
 <!-- ─── Footer ────────────────────────────────────────────────────────────── -->
 <footer class="border-t border-border py-10 px-4 sm:px-6" role="contentinfo">
   <div class="max-w-6xl mx-auto">
@@ -8,12 +18,12 @@
         <span class="font-semibold text-foreground">LunaFamily</span>
         <span class="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Beta v0.1</span>
       </div>
-      <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label="Footer-Navigation">
-        <a href="/#funktionen" class="text-sm text-muted-foreground hover:text-foreground transition-colors">Funktionen</a>
-        <a href="/impressum"   class="text-sm text-muted-foreground hover:text-foreground transition-colors">Impressum</a>
-        <a href="/datenschutz" class="text-sm text-muted-foreground hover:text-foreground transition-colors">Datenschutz</a>
-        <a href="https://app.lunafamily.eu/login"    class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">Anmelden</a>
-        <a href="https://app.lunafamily.eu/register" class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">Registrieren</a>
+      <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label={t.footer.navigation}>
+        <a href={link(sprache, '/#funktionen')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.allgemein.funktionen}</a>
+        <a href={rechtstextLink(sprache, '/impressum')} hreflang={deutsch} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.impressum}{t.allgemein.inDeutsch}</a>
+        <a href={rechtstextLink(sprache, '/datenschutz')} hreflang={deutsch} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.datenschutz}{t.allgemein.inDeutsch}</a>
+        <a href="https://app.lunafamily.eu/login"    class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.anmelden}</a>
+        <a href="https://app.lunafamily.eu/register" class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.registrieren}</a>
       </nav>
       <p class="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} LunaFamily</p>
     </div>

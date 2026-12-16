@@ -1,0 +1,10 @@
+---
+import FunktionSeite from '../../../components/FunktionSeite.astro';
+import { PUBLISHED } from '../../../data/features';
+
+export function getStaticPaths() {
+  // Nur freigeschaltete Bereiche bekommen eine Seite (siehe data/features.ts).
+  return PUBLISHED.map((cat) => ({ params: { slug: cat.slug } }));
+}
+---
+<FunktionSeite slug={Astro.params.slug!} sprache="en" />

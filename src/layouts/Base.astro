@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import '../styles/fonts.css';
 import '../styles/theme.css';
+import { OG_LOCALE, SPRACHEN, link, ohneSprache, type Sprache } from '../i18n/sprache';
+import { TEXTE } from '../i18n/texte';
 
 interface Props {
   title?: string;
@@ -10,14 +12,22 @@ interface Props {
   noindex?: boolean;
   /** Teilen-Vorschaubild unter public/og/, z. B. "kalender" (siehe scripts/render-og.mjs). */
   ogImage?: string;
+  sprache?: Sprache;
+  /** Seiten, die es in allen Sprachen gibt, verweisen per hreflang aufeinander. */
+  zweisprachig?: boolean;
 }
 
+const { sprache = 'de', zweisprachig = false } = Astro.props;
 const {
-  title = 'LunaFamily – Das digitale Zuhause für deine Familie',
-  description = 'Kalender, Aufgaben, Dokumente, Verträge, Kontakte und vieles mehr — alles an einem Ort, für die ganze Familie. Endlich Schluss mit Zettel-Chaos und App-Wirrwarr.',
+  title = TEXTE[sprache].meta.titel,
+  description = TEXTE[sprache].meta.beschreibung,
   noindex = false,
   ogImage = 'start',
 } = Astro.props;
+const basis = ohneSprache(Astro.url.pathname);
+const alternativen = zweisprachig
+  ? SPRACHEN.map((s) => ({ sprache: s, href: new URL(link(s, basis), Astro.site) }))
+  : [];
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 // Nur verlinken, was es gibt — ein kaputtes Vorschaubild ist schlechter als keins.
@@ -26,7 +36,7 @@ const ogImageURL = ogFile ? new URL(`/og/${ogFile}.jpg`, Astro.site) : null;
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang={sprache}>
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" id="lf-theme-color" content="#f9f5ef" />
@@ -55,6 +65,8 @@ const ogImageURL = ogFile ? new URL(`/og/${ogFile}.jpg`, Astro.site) : null;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+    {alternativen.map((a) => <link rel="alternate" hreflang={a.sprache} href={a.href} />)}
+    {alternativen.length > 0 && <link rel="alternate" hreflang="x-default" href={alternativen[0].href} />}
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -63,7 +75,7 @@ const ogImageURL = ogFile ? new URL(`/og/${ogFile}.jpg`, Astro.site) : null;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={OG_LOCALE[sprache]} />
     {ogImageURL && (
       <>
         <meta property="og:image" content={ogImageURL} />

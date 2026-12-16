@@ -1,13 +1,31 @@
 ---
 import { IC } from '../data/icons';
-import { BEREICH_KLASSEN, CATEGORIES, ONPREM, PUBLISHED, STATUS, nurOnprem } from '../data/features';
+import { BEREICH_KLASSEN, kategorien, nurOnprem, onpremIn, statusIn, veroeffentlicht } from '../data/features';
+import { SPRACHEN, SPRACHNAME, link, ohneSprache, type Sprache } from '../i18n/sprache';
+import { TEXTE } from '../i18n/texte';
+
+interface Props { sprache?: Sprache }
+const { sprache = 'de' } = Astro.props;
+const t = TEXTE[sprache];
+const CATEGORIES = kategorien(sprache);
+const PUBLISHED = veroeffentlicht(sprache);
+const STATUS = statusIn(sprache);
+const ONPREM = onpremIn(sprache);
 
 // „Funktionen" öffnet ein Menü mit allen freigeschalteten Bereichen (je mit
 // Symbol und Nutzen-Satz) und dem, was als Nächstes kommt. Eine eigene
 // Übersichtsseite gibt es nicht mehr — die Übersicht steht auf der Startseite.
 const upcoming = CATEGORIES.filter((c) => !PUBLISHED.includes(c)).slice(0, 5);
 const current = Astro.url.pathname.replace(/\/$/, '');
-const inFeatures = current.startsWith('/funktionen/');
+const basis = ohneSprache(Astro.url.pathname).replace(/\/$/, '');
+const inFeatures = basis.startsWith('/funktionen/');
+// Sprachwechsel auf dieselbe Seite, wenn es sie in beiden Sprachen gibt
+// (Startseite, Bereichsseiten); sonst auf die Startseite der anderen Sprache.
+const zweisprachig = basis === '' || /^\/funktionen\/[^/]+$/.test(basis);
+const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
+  sprache: s,
+  href: link(s, zweisprachig ? basis || '/' : '/'),
+}));
 ---
 
 <!-- ─── Navbar ─────────────────────────────────────────────────────────────── -->
@@ -15,13 +33,13 @@ const inFeatures = current.startsWith('/funktionen/');
   <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
     <div class="flex items-center gap-2 min-w-0">
       <!-- Mobile: kompaktes Icon-Lockup (Wortmarke ist bei <sm zu breit fuer die Navbar) -->
-      <a href="/" class="flex sm:hidden items-center gap-2 min-w-0" aria-label="LunaFamily Startseite">
+      <a href={link(sprache, '/')} class="flex sm:hidden items-center gap-2 min-w-0" aria-label={t.allgemein.startseite}>
         <img src="/brand/logo-icon.png" alt="" width="401" height="408" class="w-9 h-9 flex-shrink-0 dark:hidden" />
         <img src="/brand/logo-icon-dark.png" alt="" width="226" height="230" class="w-9 h-9 flex-shrink-0 hidden dark:block" />
         <span class="font-display font-semibold text-foreground truncate">LunaFamily</span>
       </a>
       <!-- Ab sm: volle Wortmarke -->
-      <a href="/" class="hidden sm:flex items-center" aria-label="LunaFamily Startseite">
+      <a href={link(sprache, '/')} class="hidden sm:flex items-center" aria-label={t.allgemein.startseite}>
       <img src="/brand/logo-wordmark.png" alt="LunaFamily" width="1229" height="231" class="hidden sm:block sm:dark:hidden h-12 w-auto flex-shrink-0" />
       <img src="/brand/logo-wordmark-dark.png" alt="LunaFamily" width="1222" height="231" class="hidden sm:dark:block h-12 w-auto flex-shrink-0" />
       </a>
@@ -33,8 +51,8 @@ const inFeatures = current.startsWith('/funktionen/');
                 class={`lf-features-btn inline-flex items-center gap-1.5 p-2 md:px-3.5 rounded-lg text-sm font-medium transition-colors ${inFeatures ? 'text-foreground' : 'text-muted-foreground'} hover:text-foreground hover:bg-muted`}>
           <svg class="lf-icon-menu w-6 h-6 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
           <svg class="lf-icon-close w-6 h-6 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-          <span class="sr-only md:hidden">Menü</span>
-          <span class="hidden md:inline">Funktionen</span>
+          <span class="sr-only md:hidden">{t.allgemein.menue}</span>
+          <span class="hidden md:inline">{t.allgemein.funktionen}</span>
           <svg class="lf-chevron hidden md:block w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.chevronDown} /></svg>
         </button>
 
@@ -45,23 +63,23 @@ const inFeatures = current.startsWith('/funktionen/');
               <div class="md:hidden p-3 grid grid-cols-2 gap-2 border-b border-border">
                 <a href="https://app.lunafamily.eu/login" rel="noopener"
                    class="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
-                  Anmelden
+                  {t.allgemein.anmelden}
                 </a>
                 <a href="https://app.lunafamily.eu/register" rel="noopener"
                    class="inline-flex items-center justify-center rounded-lg bg-primary hover:bg-primary/90 px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors">
-                  Registrieren
+                  {t.allgemein.registrieren}
                 </a>
               </div>
               <div class="grid lg:grid-cols-[minmax(0,1fr)_19rem]">
                 <!-- Verfügbare Bereiche -->
                 <div class="p-3 sm:p-5 flex flex-col">
-                  <p class="px-3 pt-1 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Das kann LunaFamily heute</p>
+                  <p class="px-3 pt-1 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.nav.heute}</p>
                   <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-1">
                     {PUBLISHED.map((cat) => {
-                      const active = current === `/funktionen/${cat.slug}`;
+                      const active = basis === `/funktionen/${cat.slug}`;
                       return (
                         <li>
-                          <a href={`/funktionen/${cat.slug}`} aria-current={active ? 'page' : undefined}
+                          <a href={link(sprache, `/funktionen/${cat.slug}`)} aria-current={active ? 'page' : undefined}
                              class={`group flex items-start gap-3 rounded-xl p-3 transition-colors ${active ? 'bg-muted' : 'hover:bg-muted'}`}>
                             <span class={`flex-shrink-0 p-2 rounded-lg ${BEREICH_KLASSEN[cat.bereich]} transition-transform group-hover:scale-105`}>
                               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={cat.icon} /></svg>
@@ -81,10 +99,10 @@ const inFeatures = current.startsWith('/funktionen/');
                   <div class="mt-auto pt-4 mx-3 border-t border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                     <span class="inline-flex items-center gap-2 text-xs text-muted-foreground">
                       <span class={`w-1.5 h-1.5 rounded-full ${STATUS.partial.dot}`}></span>
-                      {STATUS.partial.label} – weitere Teile folgen
+                      {STATUS.partial.label} – {t.nav.weitereTeile}
                     </span>
-                    <a href="/#funktionen" class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                      Alle Bereiche im Überblick
+                    <a href={link(sprache, '/#funktionen')} class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                      {t.nav.alleBereiche}
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.arrowRight} /></svg>
                     </a>
                   </div>
@@ -93,7 +111,7 @@ const inFeatures = current.startsWith('/funktionen/');
                 <!-- Was als Nächstes kommt + Einladung -->
                 <div class="border-t lg:border-t-0 lg:border-l border-border bg-muted/40 p-5 flex flex-col gap-5">
                   <div>
-                    <p class="pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Als Nächstes</p>
+                    <p class="pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.nav.bald}</p>
                     <ul class="space-y-2.5">
                       {upcoming.map((cat) => (
                         <li class="flex items-center gap-2.5 text-sm text-foreground/80">
@@ -105,17 +123,17 @@ const inFeatures = current.startsWith('/funktionen/');
                         </li>
                       ))}
                     </ul>
-                    <a href="/#roadmap" class="inline-flex items-center gap-1 mt-3 text-xs font-semibold text-primary hover:underline">
-                      Ganze Roadmap
+                    <a href={link(sprache, '/#roadmap')} class="inline-flex items-center gap-1 mt-3 text-xs font-semibold text-primary hover:underline">
+                      {t.nav.ganzeRoadmap}
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.arrowRight} /></svg>
                     </a>
                   </div>
                   <div class="mt-auto rounded-xl p-4 lf-panel-cta">
-                    <p class="font-display font-semibold text-foreground mb-1">Kostenlos in der Beta</p>
-                    <p class="text-xs text-muted-foreground leading-relaxed mb-3">Ohne Kreditkarte, in wenigen Minuten startklar.</p>
+                    <p class="font-display font-semibold text-foreground mb-1">{t.nav.kostenlos}</p>
+                    <p class="text-xs text-muted-foreground leading-relaxed mb-3">{t.nav.ohneKarte}</p>
                     <a href="https://app.lunafamily.eu/register" rel="noopener"
                        class="inline-flex w-full items-center justify-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
-                      Jetzt ausprobieren
+                      {t.nav.ausprobieren}
                       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.arrowRight} /></svg>
                     </a>
                   </div>
@@ -125,7 +143,13 @@ const inFeatures = current.startsWith('/funktionen/');
           </div>
         </div>
       </div>
-      <button id="lf-theme-toggle" type="button" aria-label="Farbschema umschalten"
+      {andere.map((a) => (
+        <a href={a.href} hreflang={a.sprache} lang={a.sprache} title={t.nav.spracheWechseln} aria-label={`${t.allgemein.sprache}: ${SPRACHNAME[a.sprache]}`}
+           class="px-2 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+          {a.sprache}
+        </a>
+      ))}
+      <button id="lf-theme-toggle" type="button" aria-label={t.nav.farbschema}
               class="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
         <svg class="w-5 h-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <Fragment set:html={IC.moon} />
@@ -135,12 +159,12 @@ const inFeatures = current.startsWith('/funktionen/');
         </svg>
       </button>
       <a href="https://app.lunafamily.eu/login" class="hidden md:inline text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">
-        Anmelden
+        {t.allgemein.anmelden}
       </a>
       <a href="https://app.lunafamily.eu/register"
          class="hidden md:inline-block bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition-colors"
          style="box-shadow:0 4px 12px rgba(196,162,101,.2)" rel="noopener">
-        Registrieren
+        {t.allgemein.registrieren}
       </a>
     </div>
   </div>

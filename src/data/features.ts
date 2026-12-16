@@ -10,6 +10,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { IC } from './icons';
 import screenshots from './screenshots.json';
+import { BESCHRIFTUNG_EN, FEATURES_EN, type KategorieText } from './features.en';
+import type { Sprache } from '../i18n/sprache';
 
 export type Status = 'available' | 'partial' | 'soon' | 'planned';
 
@@ -84,6 +86,18 @@ export const STATUS: Record<Status, { label: string; cls: string; dot: string }>
   planned:   { label: 'In Planung',          dot: 'bg-muted-foreground/50',  cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/40 dark:text-slate-300 dark:border-slate-700/50' },
 };
 
+const STATUS_LABEL: Record<Sprache, Record<Status, string>> = {
+  de: { available: 'Verfügbar', partial: 'In Entwicklung', soon: 'Demnächst', planned: 'In Planung' },
+  en: { available: 'Available', partial: 'In development', soon: 'Coming soon', planned: 'Planned' },
+};
+
+/** Status-Kennzeichen in der Sprache der Seite. */
+export function statusIn(sprache: Sprache): Record<Status, { label: string; cls: string; dot: string }> {
+  return Object.fromEntries(
+    (Object.keys(STATUS) as Status[]).map((s) => [s, { ...STATUS[s], label: STATUS_LABEL[sprache][s] }]),
+  ) as Record<Status, { label: string; cls: string; dot: string }>;
+}
+
 export const STATUS_ORDER: Status[] = ['available', 'partial', 'soon', 'planned'];
 
 /**
@@ -97,6 +111,13 @@ export const ONPREM = {
   hint: 'Nur in der On-Premise-Version auf eurem eigenen Server nutzbar, nicht in der Cloud.',
   cls: 'bg-stone-100 text-stone-700 border-stone-300 dark:bg-stone-800/50 dark:text-stone-200 dark:border-stone-600/60',
 };
+
+/** On-Premise-Kennzeichen in der Sprache der Seite. */
+export function onpremIn(sprache: Sprache): typeof ONPREM {
+  return sprache === 'en'
+    ? { ...ONPREM, label: 'On-Premise only', hint: 'Only available in the On-Premise version on your own server, not in the cloud.' }
+    : ONPREM;
+}
 
 export function nurOnprem(cat: Category, feature?: string): boolean {
   if (cat.onpremOnly) return feature === undefined;
@@ -370,6 +391,53 @@ export const CATEGORIES: Category[] = STATUS_ORDER.flatMap((s) => ALL.filter((c)
 /** Nur die freigeschalteten Bereiche — sie haben Unterseite, Bilder und Link. */
 export const PUBLISHED: Category[] = CATEGORIES.filter(isPublished);
 
+const UEBERSETZT: Partial<Record<Sprache, Record<string, KategorieText>>> = { en: FEATURES_EN };
+
+function uebersetzt(cat: Category, sprache: Sprache): Category {
+  const t = UEBERSETZT[sprache]?.[cat.slug];
+  if (!t) throw new Error(`[features] Kein Text für „${cat.slug}" in ${sprache}`);
+  // Gleiche Gestalt wie das Deutsche, sonst bricht der Bau ab: fehlende
+  // Stichpunkte oder Hinweise fielen auf der Seite sonst nicht auf.
+  const fehler: string[] = [];
+  if (t.features.length !== cat.features.length) fehler.push('features');
+  if (t.highlights.length !== cat.highlights.length) fehler.push('highlights');
+  if ((t.callouts ?? []).length !== (cat.visual?.callouts.length ?? 0)) fehler.push('callouts');
+  if ((t.onpremFeatures ?? []).length !== (cat.onpremFeatures ?? []).length) fehler.push('onpremFeatures');
+  if ((t.onpremFeatures ?? []).some((f) => !t.features.includes(f))) fehler.push('onpremFeatures ⊄ features');
+  if (fehler.length) throw new Error(`[features] ${cat.slug}/${sprache} passt nicht zum Deutschen: ${fehler.join(', ')}`);
+  return {
+    ...cat,
+    claim: t.claim,
+    title: t.title,
+    subtitle: t.subtitle,
+    features: t.features,
+    onpremFeatures: t.onpremFeatures,
+    intro: t.intro,
+    highlights: t.highlights,
+    visual: cat.visual && {
+      ...cat.visual,
+      callouts: cat.visual.callouts.map((c, i) => ({ ...c, text: t.callouts![i] })),
+    },
+  };
+}
+
+/** Alle Bereiche in der Sprache der Seite, gleiche Reihenfolge wie CATEGORIES. */
+const kategorienCache = new Map<Sprache, Category[]>();
+export function kategorien(sprache: Sprache): Category[] {
+  // Einmal je Sprache, damit Vergleiche über Objekte (includes) über Aufrufe halten.
+  let liste = kategorienCache.get(sprache);
+  if (!liste) {
+    liste = sprache === 'de' ? CATEGORIES : CATEGORIES.map((c) => uebersetzt(c, sprache));
+    kategorienCache.set(sprache, liste);
+  }
+  return liste;
+}
+
+/** Freigeschaltete Bereiche in der Sprache der Seite. */
+export function veroeffentlicht(sprache: Sprache): Category[] {
+  return kategorien(sprache).filter(isPublished);
+}
+
 // Screenshots werden von scripts/capture-screenshots.mjs erzeugt. Nur Einträge,
 // deren Bilddateien tatsächlich vorliegen, erscheinen auf der Seite.
 const SCREEN_W = 1600;
@@ -455,4 +523,22 @@ export function shotByFile(file: string): Screenshot | null {
     }
   }
   return null;
+}
+
+const BESCHRIFTUNG: Partial<Record<Sprache, Record<string, string>>> = { en: BESCHRIFTUNG_EN };
+
+/** Aufnahme mit Bildunterschrift in der Sprache der Seite; fehlt sie, bricht der Bau ab. */
+export function beschriftet<T extends { caption: string }>(shot: T, sprache: Sprache): T {
+  if (sprache === 'de') return shot;
+  const t = BESCHRIFTUNG[sprache]?.[shot.caption];
+  if (!t) throw new Error(`[features] Keine ${sprache}-Bildunterschrift für „${shot.caption}"`);
+  return { ...shot, caption: t };
+}
+
+/** viewsFor in der Sprache der Seite. */
+export function ansichtenFuer(key: string, sprache: Sprache): View[] {
+  return viewsFor(key).map((v) => ({
+    full: v.full && beschriftet(v.full, sprache),
+    details: v.details.map((d) => beschriftet(d, sprache)),
+  }));
 }
