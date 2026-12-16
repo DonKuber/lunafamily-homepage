@@ -40,6 +40,7 @@ const de = {
     navigation: 'Footer-Navigation',
     impressum: 'Impressum',
     datenschutz: 'Datenschutz',
+    inDeutsch: '',
   },
   hero: {
     callouts: ['Für die ganze Familie', 'Termine und Aufgaben auf einen Blick', 'Auch unterwegs dabei'],
@@ -188,6 +189,7 @@ const en: Texte = {
     navigation: 'Footer navigation',
     impressum: 'Legal notice',
     datenschutz: 'Privacy policy',
+    inDeutsch: ' (in German)',
   },
   hero: {
     callouts: ['For the whole family', 'Appointments and tasks at a glance', 'With you on the go'],

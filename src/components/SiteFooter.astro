@@ -1,10 +1,13 @@
 ---
-import { link, type Sprache } from '../i18n/sprache';
+import { link, rechtsLink, ENGLISCHE_RECHTSTEXTE, STANDARD, type Sprache } from '../i18n/sprache';
 import { TEXTE } from '../i18n/texte';
 
 interface Props { sprache?: Sprache }
 const { sprache = 'de' } = Astro.props;
 const t = TEXTE[sprache];
+// Rechtstexte nur deutsch: sagen, dass der Link die Sprache wechselt
+const nurDeutsch = !ENGLISCHE_RECHTSTEXTE && sprache !== STANDARD;
+const rechtHinweis = nurDeutsch ? t.footer.inDeutsch : '';
 ---
 <!-- ─── Footer ────────────────────────────────────────────────────────────── -->
 <footer class="border-t border-border py-10 px-4 sm:px-6" role="contentinfo">
@@ -18,8 +21,8 @@ const t = TEXTE[sprache];
       </div>
       <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label={t.footer.navigation}>
         <a href={link(sprache, '/#funktionen')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.allgemein.funktionen}</a>
-        <a href={link(sprache, '/impressum')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.impressum}</a>
-        <a href={link(sprache, '/datenschutz')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.datenschutz}</a>
+        <a href={rechtsLink(sprache, '/impressum')} hreflang={nurDeutsch ? 'de' : undefined} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.impressum}{rechtHinweis}</a>
+        <a href={rechtsLink(sprache, '/datenschutz')} hreflang={nurDeutsch ? 'de' : undefined} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.datenschutz}{rechtHinweis}</a>
         <a href="https://app.lunafamily.eu/login"    class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.anmelden}</a>
         <a href="https://app.lunafamily.eu/register" class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.registrieren}</a>
       </nav>

@@ -1,0 +1,14 @@
+---
+// Englische Rechtstexte gibt es erst, wenn der Schalter an ist; bis dahin
+// entstehen hier keine Seiten (der Footer verlinkt dann die deutschen).
+import RechtstextSeite from '../../components/RechtstextSeite.astro';
+import { ENGLISCHE_RECHTSTEXTE } from '../../i18n/sprache';
+
+export function getStaticPaths() {
+  if (!ENGLISCHE_RECHTSTEXTE) return [];
+  return (['impressum', 'datenschutz', 'agb'] as const).map((rechtstext) => ({ params: { rechtstext } }));
+}
+
+const { rechtstext } = Astro.params as { rechtstext: 'impressum' | 'datenschutz' | 'agb' };
+---
+<RechtstextSeite art={rechtstext} sprache="en" />
