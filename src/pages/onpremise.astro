@@ -7,7 +7,6 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScripts from '../components/SiteScripts.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import OnpremRegistrierung from '../components/OnpremRegistrierung.astro';
 import { fetchOnpremAdressen, fetchOnpremPakete } from '../lib/fetchOnprem';
 import { IC } from '../data/icons';
 import { CATEGORIES, ONPREM } from '../data/features';
@@ -37,9 +36,8 @@ cosign verify-blob \\
   --certificate-identity-regexp '${SIGNIER_IDENTITAET}' \\
   --certificate-oidc-issuer ${SIGNIER_ISSUER} \\
   ${INSTALL_DATEI}`;
-const CMD_AUSFUEHREN = `sudo bash ${INSTALL_DATEI} --code EUER-AKTIVIERUNGSCODE`;
-const CMD_OHNE_CODE = `sudo bash ${INSTALL_DATEI}`;
-const CMD_DOMAIN = `sudo bash ${INSTALL_DATEI} --code EUER-AKTIVIERUNGSCODE --domain familie.example.de --email ihr@example.de`;
+const CMD_AUSFUEHREN = `sudo bash ${INSTALL_DATEI}`;
+const CMD_DOMAIN = `sudo bash ${INSTALL_DATEI} --domain familie.example.de --email ihr@example.de`;
 const CMD_KURZ = `curl -fsSL ${INSTALL_URL} | sudo bash`;
 const CMD_COSIGN = `for i in backend frontend migrate ocr; do
   cosign verify ghcr.io/lunafamily-ai/lunafamily-$i:onprem \\
@@ -92,7 +90,8 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
       <p class="text-lg text-muted-foreground leading-relaxed mb-4">
         Mit der On-Premise-Version läuft LunaFamily auf eurem eigenen Server. Eure Familiendaten
         bleiben bei euch, wir haben keinen Zugriff darauf. Die Installation dauert wenige Minuten:
-        registrieren, herunterladen, prüfen, ausführen.
+        herunterladen, prüfen, ausführen und im Browser einrichten. Registrieren könnt ihr euch
+        dabei direkt im Einrichtungsassistenten.
       </p>
       <p class="text-muted-foreground leading-relaxed">
         Nur in der On-Premise-Version gibt es
@@ -122,18 +121,6 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
           </li>
         ))}
       </ul>
-    </div>
-  </section>
-
-  <!-- ─── Registrierung ─────────────────────────────────────────────────────── -->
-  <section id="registrieren" class="scroll-mt-16 px-4 sm:px-6 py-14" aria-labelledby="registrieren-heading">
-    <div class="max-w-3xl mx-auto">
-      <h2 id="registrieren-heading" class="font-display text-3xl font-bold text-foreground mb-3">Registrieren</h2>
-      <p class="text-muted-foreground leading-relaxed mb-6">
-        Nach der Registrierung bekommt ihr euren Aktivierungscode per E-Mail. Ihr könnt diesen Schritt auch
-        überspringen und euch erst nach der Installation im Einrichtungsassistenten registrieren.
-      </p>
-      <OnpremRegistrierung />
     </div>
   </section>
 
@@ -176,8 +163,6 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
           <h3 class="font-display text-xl font-semibold text-foreground mb-2">3. Ausführen</h3>
           <p class="text-muted-foreground leading-relaxed">Startet den Installer mit Administratorrechten:</p>
           <CodeBlock code={CMD_AUSFUEHREN} label="Befehl: Installer ausführen" />
-          <p class="text-muted-foreground leading-relaxed">Ohne Aktivierungscode, mit Registrierung danach im Browser:</p>
-          <CodeBlock code={CMD_OHNE_CODE} label="Befehl: Installer ohne Aktivierungscode ausführen" />
           <p class="text-muted-foreground leading-relaxed">
             Ohne weitere Angabe ist LunaFamily danach im Heimnetz verschlüsselt unter
             <code class="px-1 rounded bg-muted text-foreground text-sm">https://&lt;Adresse-eures-Servers&gt;</code>
@@ -192,8 +177,9 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
           <h3 class="font-display text-xl font-semibold text-foreground mb-2">4. Einrichten im Browser</h3>
           <p class="text-muted-foreground leading-relaxed">
             Öffnet die Adresse, die der Installer am Ende anzeigt. Der Einrichtungsassistent fragt
-            zuerst nach dem Einrichtungscode aus dem Terminal. Danach legt ihr euer Konto und eure Familie an.
-            Habt ihr ohne Aktivierungscode installiert, registriert ihr euch hier mit eurer E-Mail-Adresse.
+            zuerst nach dem Einrichtungscode aus dem Terminal. Danach registriert ihr euch mit eurer
+            E-Mail-Adresse, bestätigt sie mit dem Code aus der Mail und legt euer Konto und eure Familie an.
+            Zieht ihr von einer bestehenden Installation oder aus der Cloud um, wählt ihr dort „Umziehen“.
           </p>
         </li>
       </ol>

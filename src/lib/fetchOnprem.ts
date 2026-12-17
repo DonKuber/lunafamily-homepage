@@ -13,9 +13,8 @@ export interface OnpremPaket {
   jaehrlich: string | null;
 }
 
-export const onpremApp = APP;
-/** Öffentliche Basis der On-Premise-Routen, auch für das Formular im Browser. */
-export const onpremBasis: string | null = import.meta.env.CP_API_BASE_URL
+/** Öffentliche Basis der On-Premise-Routen des Lizenzservers. */
+const onpremBasis: string | null = import.meta.env.CP_API_BASE_URL
   ? `${String(import.meta.env.CP_API_BASE_URL).replace(/\/+$/, '')}/onprem/v1`
   : null;
 
