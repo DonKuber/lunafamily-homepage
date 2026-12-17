@@ -48,16 +48,53 @@ Ihrer E-Mail-Adresse, sendet Ihnen einen Bestätigungscode und legt Ihr
 Kundenkonto bei uns an. Dabei verarbeiten wir:
 
 - E-Mail-Adresse der Kontoinhaberin bzw. des Kontoinhabers,
+- Vor- und Nachname, bei Angabe auch den Namen eines Unternehmens,
+- die gewählte Sprache (für E-Mails und Rechtstexte),
 - Nachweise der erteilten Zustimmungen (z. B. Zeitpunkt, Fassung des Textes),
 - technische Kennungen der Installation (siehe A.4).
 
 Rechtsgrundlage: Vertragsanbahnung und -erfüllung (Art. 6 Abs. 1 lit. b
 DSGVO). **[PRÜFEN: Anwalt/Betreiber]**
 
-**[OFFEN]** Welche Angaben der Assistent bei der Registrierung genau erhebt
-(nur E-Mail oder auch Name, Rechnungsadresse), steht erst mit dem Change
-„onprem-einrichtung-in-der-app“ fest. Liste vor Freigabe gegen den Code
-abgleichen.
+Die Liste entspricht dem Stand des Einrichtungsassistenten vom 2026-12-17
+(Registrierung: E-Mail, Code, Vor- und Nachname, Unternehmen, Sprache,
+Zustimmungen). Die Registrierung erfolgt nur noch im Assistenten, nicht
+vorab auf der Website (Betreiber 2026-12-17). Vor Freigabe erneut gegen den
+Code abgleichen.
+
+### A.3a Abrechnung, Abonnement und Zahlung
+
+Für ein kostenpflichtiges Paket verarbeiten wir die Angaben, die wir für
+Vertrag und Abrechnung brauchen:
+
+- Name, E-Mail-Adresse und Rechnungsadresse,
+- gebuchtes Paket, Laufzeit, Kündigungen und Zahlungsstatus,
+- Rechnungen und Gutschriften.
+
+Ihre Zahlungsdaten (z. B. Kartennummer, IBAN, PayPal-Konto) geben Sie
+direkt beim jeweiligen Zahlungsdienstleister ein. Wir erhalten von ihm nur
+eine Kennung des Zahlungsmittels bzw. Mandats und den Status der Zahlung.
+Zahlungsdienstleister: **[PRÜFEN: Betreiber]** Stripe, PayPal, GoCardless –
+jeweils mit Sitz/Datenverarbeitung, Rolle (eigene Verantwortung oder
+Auftragsverarbeitung) und Link zur Datenschutzerklärung ergänzen.
+
+Diese Daten speichern wir auf unseren Servern in der EU **[PRÜFEN:
+Betreiber – Standort(e) und Hoster nennen]**, nicht auf Ihrem Server. Ein
+Teil davon (Kundennummer, Paket, Laufzeit, Zahlungsstatus) steht zusätzlich
+in der signierten Lizenzdatei, die auf Ihrem Server liegt (siehe A.4).
+
+Rechtsgrundlage: Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO) und
+gesetzliche Aufbewahrungspflichten für Rechnungen und Buchungsbelege
+(Art. 6 Abs. 1 lit. c DSGVO i. V. m. § 147 AO, § 257 HGB). Eine
+Einwilligung ist dafür nicht erforderlich. Speicherdauer: für die Dauer des
+Vertrags, danach bis zum Ende der gesetzlichen Aufbewahrungsfristen
+**[PRÜFEN: Anwalt/Steuerberater – aktuelle Fristen für Rechnungen und
+Buchungsbelege]**.
+
+Im Einrichtungsassistenten steht dazu statt einer Einwilligung ein Hinweis:
+„Deine Familiendaten bleiben auf deinem eigenen Server. Konto-, Abo- und
+Abrechnungsdaten speichern wir in der EU. Details findest du in der
+Datenschutzerklärung.“ (Betreiber 2026-12-17)
 
 ### A.4 Tägliche Lizenzprüfung
 
@@ -270,7 +307,8 @@ keine Haftungsgrenzen, keine rechtlichen Schlussfolgerungen.*
 ## Offene Fragen (Sammelliste)
 
 1. Haushaltsausnahme / Rolle des Anbieters bei On-Premise (A.2).
-2. Genaue Registrierungsdaten im Einrichtungsassistenten (A.3).
+2. Genaue Registrierungsdaten im Einrichtungsassistenten (A.3) – Stand 2026-12-17 eingetragen, vor Freigabe gegen den Code prüfen.
+2a. Zahlungsdienstleister, Serverstandort und Aufbewahrungsfristen (A.3a).
 3. IP-Protokollierung und Speicherdauer beim Lizenzserver (A.4).
 4. Lizenzdatei mit Kundenname/Abrechnungsdaten im täglichen Heartbeat vs.
    Aussage „nur technische Kennungen“ (A.4).
