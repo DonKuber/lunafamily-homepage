@@ -60,6 +60,7 @@ const leer = modell.pakete.length === 0;
       <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground" aria-label={t.legende}>
         <span class="inline-flex items-center gap-1.5"><Fragment set:html={symbol('ja')} />{t.ja}</span>
         <span class="inline-flex items-center gap-1.5"><Fragment set:html={symbol('nein')} />{t.nein}</span>
+        <span class="inline-flex items-center gap-1.5"><Fragment set:html={symbol('zusatz')} />{t.zusatz}</span>
         <span class="inline-flex items-center gap-1.5"><Fragment set:html={symbol('onprem')} />{t.onprem}</span>
       </div>
       <p id="lf-preise-hinweis" class="mt-3 text-xs text-muted-foreground">{t.hinweis(modell.mwst)} {t.live}</p>

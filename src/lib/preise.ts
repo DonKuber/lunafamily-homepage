@@ -54,7 +54,7 @@ export interface KommendeZeile {
 
 // ── Modell ──────────────────────────────────────────────────────────────────
 
-export type Zelle = 'ja' | 'nein' | 'onprem' | 'cloud';
+export type Zelle = 'ja' | 'nein' | 'onprem' | 'cloud' | 'zusatz';
 
 export interface Paket {
   name: string;
@@ -77,7 +77,7 @@ export interface Zusatz {
 
 export interface Modell {
   pakete: Paket[];
-  zeilen: { name: string; zellen: Zelle[]; status?: string }[];
+  zeilen: { name: string; zellen: Zelle[]; status?: string; gruppe?: string; key?: string }[];
   zusaetze: Zusatz[];
   mwst: number | null;
 }
@@ -96,6 +96,22 @@ const MODUL_EN: Record<string, string> = {
   integrations: 'Integrations', templates: 'Templates', paperless: 'Paperless-ngx',
 };
 
+// Oberbegriffe der Vergleichstabelle, in dieser Reihenfolge. Module, die hier
+// fehlen (neu im CP), landen unter „Weitere Module“ – die Seite bricht nicht.
+export const GRUPPEN: { id: string; de: string; en: string; module: string[] }[] = [
+  { id: 'planen', de: 'Planen & Organisieren', en: 'Planning & organising', module: ['calendar', 'tasks', 'workflows', 'statistics'] },
+  { id: 'familie', de: 'Familie & Kontakte', en: 'Family & contacts', module: ['family-members', 'contacts', 'companies', 'diary'] },
+  { id: 'dokumente', de: 'Dokumente & Briefe', en: 'Documents & letters', module: ['documents', 'document-inbox', 'scanner', 'paperless', 'letters', 'templates', 'correspondence', 'manuals'] },
+  { id: 'haushalt', de: 'Finanzen & Haushalt', en: 'Finances & household', module: ['financial-overview', 'contracts', 'loans', 'inventory', 'shopping'] },
+  { id: 'kommunikation', de: 'Kommunikation', en: 'Communication', module: ['mails', 'mail-history', 'phone-calls'] },
+  { id: 'verbindungen', de: 'KI & Verbindungen', en: 'AI & connections', module: ['ai', 'integrations', 'integration-caldav', 'integration-carddav', 'fritzbox'] },
+];
+const WEITERE = { id: 'weitere', de: 'Weitere Module', en: 'More modules' };
+
+function gruppeVon(key: string): string {
+  return GRUPPEN.find((g) => g.module.includes(key))?.id ?? WEITERE.id;
+}
+
 export function baueModell(plaene: CloudPlan[], onprem: OnpremAuszug | null, kommend: KommendeZeile[], sprache: Sprache): Modell {
   const haupt = plaene
     .filter((p) => sichtbar(p) && p.category === 'MAIN_PACKAGE')
@@ -111,17 +127,24 @@ export function baueModell(plaene: CloudPlan[], onprem: OnpremAuszug | null, kom
   }
   for (const keys of Object.values(onprem?.pakete ?? {})) for (const k of keys) if (!namen.has(k)) namen.set(k, name(k));
 
+  // Module, die man über ein Zusatzpaket (z. B. Paperless) dazubuchen kann
+  const zusatzModule = new Set(
+    plaene.filter((p) => sichtbar(p) && p.category !== 'MAIN_PACKAGE').flatMap((p) => (p.modules ?? []).filter((m) => m.isActive !== false).map((m) => m.moduleKey)),
+  );
   const sortierer = new Intl.Collator(sprache === 'en' ? 'en' : 'de');
   const zeilen: Modell['zeilen'] = [...namen.entries()]
     .sort((a, b) => sortierer.compare(a[1], b[1]))
     .map(([key, n]) => ({
+      key,
+      gruppe: gruppeVon(key),
       name: n,
       zellen: haupt.map((p): Zelle => {
         const bereich = onprem?.bereich[key] ?? 'BOTH';
         const inCloud = (p.modules ?? []).some((m) => m.moduleKey === key && m.isActive !== false) && bereich !== 'ONPREM';
         if (inCloud) return bereich === 'CLOUD' ? 'cloud' : 'ja';
         const inOnprem = p.planId ? (onprem?.pakete[p.planId] ?? []).includes(key) : false;
-        return inOnprem || bereich === 'ONPREM' ? 'onprem' : 'nein';
+        if (inOnprem || bereich === 'ONPREM') return 'onprem';
+        return zusatzModule.has(key) ? 'zusatz' : 'nein';
       }),
     }));
   for (const k of kommend) {
@@ -171,6 +194,7 @@ export const TEXT = {
     nein: 'nicht enthalten',
     onprem: 'nur in der On-Premise-Version',
     cloud: 'nur in der Cloud',
+    zusatz: 'als Zusatzpaket buchbar',
     zusatzTitel: 'Zusätzlich buchbar',
     zusatzText: 'Zu jedem Paket monatlich dazu buchbar.',
     hinweis: (mwst: number | null) =>
@@ -196,6 +220,7 @@ export const TEXT = {
     nein: 'not included',
     onprem: 'On-Premise version only',
     cloud: 'cloud only',
+    zusatz: 'available as add-on',
     zusatzTitel: 'Add-ons',
     zusatzText: 'Can be added to any package, billed monthly.',
     hinweis: (mwst: number | null) =>
@@ -224,6 +249,7 @@ const SYMBOL: Record<Zelle, string> = {
   ja: '<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
   nein: '<svg class="w-4 h-4 text-muted-foreground/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   onprem: '<svg class="w-5 h-5 text-stone-600 dark:text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>',
+  zusatz: '<svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   cloud: '<svg class="w-5 h-5 text-sky-600 dark:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
 };
 
@@ -255,9 +281,21 @@ export function tabelleHtml(m: Modell, sprache: Sprache): string {
           `<tr class="border-t border-border hover:bg-muted/30"><th scope="row" class="lf-erste px-3 sm:px-4 py-2.5 text-left font-normal text-foreground">${esc(r.name)}${r.status ? ` <span class="ml-1 text-xs text-muted-foreground">(${esc(r.status)})</span>` : ''}</th>${r.zellen.map(zelle).join('')}</tr>`,
       )
       .join('');
+  // Module je Oberbegriff, in der Reihenfolge von GRUPPEN; innerhalb wie im Oberbegriff aufgeführt.
   const jetzt = m.zeilen.filter((r) => !r.status);
-  // Verfügbare Nur-On-Premise-Zeilen stehen am Ende der Module, nicht im Alphabet.
   const spaeter = m.zeilen.filter((r) => r.status);
+  const bloecke = [...GRUPPEN, WEITERE]
+    .map((g) => {
+      const reihe = 'module' in g ? (g.module as string[]) : [];
+      const zeilen = jetzt
+        .filter((r) => r.gruppe === g.id)
+        .sort((a, b) => {
+          const ia = reihe.indexOf(a.key ?? ''), ib = reihe.indexOf(b.key ?? '');
+          return ia === ib ? a.name.localeCompare(b.name) : (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        });
+      return zeilen.length ? gruppe(g[sprache]) + modulZeilen(zeilen) : '';
+    })
+    .join('');
   return `<table class="w-full text-sm border-collapse">
     <thead><tr><th scope="col" class="lf-erste px-4 py-4 text-left align-bottom text-xs font-semibold uppercase tracking-wider text-muted-foreground">${t.modul}</th>${kopf}</tr></thead>
     <tbody>
@@ -265,8 +303,7 @@ export function tabelleHtml(m: Modell, sprache: Sprache): string {
       ${grenze(t.speicher, m.pakete.map((p) => speicherText(p.speicherMB, sprache)))}
       ${grenze(t.kontakte, m.pakete.map((p) => zahl(p.kontakte)))}
       ${grenze(t.firmen, m.pakete.map((p) => zahl(p.firmen)))}
-      ${gruppe(t.module)}
-      ${modulZeilen(jetzt)}
+      ${bloecke}
       ${spaeter.length ? gruppe(t.kommend) + modulZeilen(spaeter) : ''}
     </tbody>
   </table>`;
