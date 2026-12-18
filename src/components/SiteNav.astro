@@ -147,10 +147,15 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
           </div>
         </div>
       </div>
-      <!-- Ab md: Preise direkt nach Funktionen, vor Sprache, Farbschema und Konto -->
+      <!-- Ab md: Preise und On-Premise direkt nach Funktionen, vor Sprache, Farbschema und Konto -->
       <a href={link(sprache, '/preise')} aria-current={basis === '/preise' ? 'page' : undefined}
          class={`hidden md:inline-flex items-center px-3.5 py-2 md:mr-1 rounded-lg text-sm font-medium transition-colors hover:bg-muted ${basis === '/preise' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
         {t.allgemein.preise}
+      </a>
+      <a href="/onpremise" hreflang={sprache !== 'de' ? 'de' : undefined} aria-current={current === '/onpremise' ? 'page' : undefined}
+         class={`inline-flex items-center gap-1.5 p-2 md:px-3 rounded-lg text-sm font-medium transition-colors ${current === '/onpremise' ? 'text-foreground' : 'text-muted-foreground'} hover:text-foreground hover:bg-muted`}>
+        <svg class="w-5 h-5 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.server} /></svg>
+        <span class="sr-only md:not-sr-only">On-Premise</span>
       </a>
       {andere.map((a) => (
         <a href={a.href} hreflang={a.sprache} lang={a.sprache} data-lf-sprache={a.sprache} title={t.nav.spracheWechseln} aria-label={`${t.allgemein.sprache}: ${SPRACHNAME[a.sprache]}`}
@@ -158,11 +163,6 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
           {a.sprache}
         </a>
       ))}
-      <a href="/onpremise" hreflang={sprache !== 'de' ? 'de' : undefined} aria-current={current === '/onpremise' ? 'page' : undefined}
-         class={`inline-flex items-center gap-1.5 p-2 md:px-3 rounded-lg text-sm font-medium transition-colors ${current === '/onpremise' ? 'text-foreground' : 'text-muted-foreground'} hover:text-foreground hover:bg-muted`}>
-        <svg class="w-5 h-5 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.server} /></svg>
-        <span class="sr-only md:not-sr-only">On-Premise</span>
-      </a>
       <button id="lf-theme-toggle" type="button" aria-label={t.nav.farbschema}
               class="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
         <svg class="w-5 h-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
