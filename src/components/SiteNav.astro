@@ -147,6 +147,11 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
           </div>
         </div>
       </div>
+      <!-- Ab md: Preise direkt nach Funktionen, vor Sprache, Farbschema und Konto -->
+      <a href={link(sprache, '/preise')} aria-current={basis === '/preise' ? 'page' : undefined}
+         class={`hidden md:inline-flex items-center px-3.5 py-2 md:mr-1 rounded-lg text-sm font-medium transition-colors hover:bg-muted ${basis === '/preise' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
+        {t.allgemein.preise}
+      </a>
       {andere.map((a) => (
         <a href={a.href} hreflang={a.sprache} lang={a.sprache} data-lf-sprache={a.sprache} title={t.nav.spracheWechseln} aria-label={`${t.allgemein.sprache}: ${SPRACHNAME[a.sprache]}`}
            class="px-2 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
@@ -162,9 +167,6 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
           <Fragment set:html={IC.sun} />
         </svg>
       </button>
-      <a href={link(sprache, '/preise')} class={`hidden md:inline text-xs sm:text-sm transition-colors ${basis === '/preise' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-        {t.allgemein.preise}
-      </a>
       <a href="https://app.lunafamily.eu/login" class="hidden md:inline text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">
         {t.allgemein.anmelden}
       </a>
