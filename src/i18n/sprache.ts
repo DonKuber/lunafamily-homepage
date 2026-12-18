@@ -46,5 +46,5 @@ export function rechtsLink(sprache: Sprache, pfad: (typeof RECHTSSEITEN)[number]
 /** Seiten, die es in jeder Sprache gibt (Sprachwechsel auf dieselbe Seite, hreflang). */
 export function istZweisprachig(basis: string): boolean {
   const p = basis.replace(/\/$/, '');
-  return p === '' || /^\/funktionen\/[^/]+$/.test(p) || (ENGLISCHE_RECHTSTEXTE && (RECHTSSEITEN as readonly string[]).includes(p));
+  return p === '' || p === '/preise' || /^\/funktionen\/[^/]+$/.test(p) || (ENGLISCHE_RECHTSTEXTE && (RECHTSSEITEN as readonly string[]).includes(p));
 }

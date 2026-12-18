@@ -61,6 +61,10 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
             <div class="lf-panel-card rounded-2xl border border-border bg-card overflow-hidden">
               <!-- Nur am Handy: Konto-Knöpfe oben im Menü (in der Leiste ist dafür kein Platz) -->
               <div class="md:hidden p-3 grid grid-cols-2 gap-2 border-b border-border">
+                <a href={link(sprache, '/preise')}
+                   class="col-span-2 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
+                  {t.allgemein.preise}
+                </a>
                 <a href="https://app.lunafamily.eu/login" rel="noopener"
                    class="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors">
                   {t.allgemein.anmelden}
@@ -158,6 +162,9 @@ const andere = SPRACHEN.filter((s) => s !== sprache).map((s) => ({
           <Fragment set:html={IC.sun} />
         </svg>
       </button>
+      <a href={link(sprache, '/preise')} class={`hidden md:inline text-xs sm:text-sm transition-colors ${basis === '/preise' ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
+        {t.allgemein.preise}
+      </a>
       <a href="https://app.lunafamily.eu/login" class="hidden md:inline text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">
         {t.allgemein.anmelden}
       </a>
