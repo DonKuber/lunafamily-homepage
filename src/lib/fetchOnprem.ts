@@ -33,9 +33,17 @@ async function hole<T>(pfad: string): Promise<T | null> {
   }
 }
 
-/** Nur eine vollständige https-Adresse ohne Zeichen, die im Terminal etwas bewirken. */
-function sichereAdresse(wert: unknown): string | null {
-  return typeof wert === 'string' && /^https:\/\/[a-z0-9.-]+\/[A-Za-z0-9._/-]+$/.test(wert) ? wert : null;
+/**
+ * Nur eine vollständige https-Adresse ohne Zeichen, die im Terminal etwas
+ * bewirken. Liefert das CP nur den Host (z. B. https://get.lunafamily.eu),
+ * hängt die Seite /install.sh an — dorthin leitet get.lunafamily.eu weiter,
+ * ebenso …/install.sh.cosign.bundle.
+ */
+export function sichereAdresse(wert: unknown): string | null {
+  if (typeof wert !== 'string') return null;
+  const nurHost = /^https:\/\/[a-z0-9.-]+\/?$/.test(wert);
+  const adresse = nurHost ? `${wert.replace(/\/+$/, '')}/install.sh` : wert;
+  return /^https:\/\/[a-z0-9.-]+\/[A-Za-z0-9._/-]+$/.test(adresse) ? adresse : null;
 }
 
 export async function fetchOnpremAdressen(): Promise<OnpremAdressen> {
