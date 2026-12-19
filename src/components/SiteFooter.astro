@@ -1,6 +1,7 @@
 ---
 import { link, rechtsLink, ENGLISCHE_RECHTSTEXTE, STANDARD, type Sprache } from '../i18n/sprache';
 import { TEXTE } from '../i18n/texte';
+import { PLAY_STORE_URL } from '../data/apps';
 
 interface Props { sprache?: Sprache }
 const { sprache = 'de' } = Astro.props;
@@ -22,6 +23,7 @@ const rechtHinweis = nurDeutsch ? t.footer.inDeutsch : '';
       <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label={t.footer.navigation}>
         <a href={link(sprache, '/#funktionen')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.allgemein.funktionen}</a>
         <a href={link(sprache, '/preise')} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.allgemein.preise}</a>
+        <a href={PLAY_STORE_URL} class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.androidKurz}</a>
         <a href={rechtsLink(sprache, '/impressum')} hreflang={nurDeutsch ? 'de' : undefined} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.impressum}{rechtHinweis}</a>
         <a href={rechtsLink(sprache, '/datenschutz')} hreflang={nurDeutsch ? 'de' : undefined} class="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.footer.datenschutz}{rechtHinweis}</a>
         <a href="https://app.lunafamily.eu/login"    class="text-sm text-muted-foreground hover:text-foreground transition-colors" rel="noopener">{t.allgemein.anmelden}</a>

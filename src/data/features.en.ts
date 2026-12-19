@@ -158,7 +158,7 @@ export const FEATURES_EN: Record<string, KategorieText> = {
   mobile: {
     claim: 'Always with you – even without a connection.',
     title: 'Mobile app', subtitle: 'Always with you, even without internet',
-    features: ['iOS & Android app', 'Offline-first architecture', 'Automatic sync', 'Biometric protection'],
+    features: ['Android app on Google Play', 'iOS app coming soon', 'Offline-first architecture', 'Automatic sync', 'Biometric protection'],
     intro: 'Shopping list in a dead zone, calendar on the plane: the mobile app works without a connection too and syncs changes automatically as soon as you are back online.',
     highlights: [
       { title: 'Offline first', text: 'All important data is stored encrypted on the device.' },

@@ -7,6 +7,7 @@ import LaptopFrame from './LaptopFrame.astro';
 import PhoneFrame from './PhoneFrame.astro';
 import CalloutChip from './Callout.astro';
 import { IC } from '../data/icons';
+import { PLAY_STORE_URL } from '../data/apps';
 import { BEREICH_KLASSEN, STATUS_ORDER, beschriftet, isPublished, kategorien, nurOnprem, onpremIn, screenshotsFor, shotByFile, statusIn, type Callout, type Status } from '../data/features';
 import { link, type Sprache } from '../i18n/sprache';
 import { TEXTE } from '../i18n/texte';
@@ -145,7 +146,7 @@ const ROADMAP_PLANNED = titlesWith('planned');
       {t.hero.text}
     </p>
 
-    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-14">
+    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6">
       <a href="https://app.lunafamily.eu/register"
          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10 py-4 text-base rounded-xl transition-colors"
          style="box-shadow:0 20px 40px rgba(196,162,101,.25)" rel="noopener">
@@ -160,6 +161,15 @@ const ROADMAP_PLANNED = titlesWith('planned');
         {t.hero.anmelden}
       </a>
     </div>
+
+    <p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mb-14 text-sm" data-lf-apps>
+      <a href={PLAY_STORE_URL} class="inline-flex items-center gap-1.5 font-semibold text-foreground underline decoration-primary/50 underline-offset-4 hover:decoration-primary" rel="noopener">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#c4a265" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><Fragment set:html={IC.smartphone} /></svg>
+        {t.allgemein.androidApp}
+      </a>
+      <span class="text-muted-foreground" aria-hidden="true">·</span>
+      <span class="text-muted-foreground">{t.allgemein.iosFolgt}</span>
+    </p>
 
     <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
       <span class="flex items-center gap-1.5">

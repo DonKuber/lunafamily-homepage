@@ -282,9 +282,10 @@ const ALL: Category[] = [
   },
   {
     slug: 'mobile',
-    claim: 'Immer dabei – auch ohne Netz.', icon: IC.smartphone, bereich: 'neutral', status: 'soon',
+    // Android seit 19.12. bei Google Play, iOS folgt; eigene Funktionsseite noch nicht
+    claim: 'Immer dabei – auch ohne Netz.', icon: IC.smartphone, bereich: 'neutral', status: 'partial', published: false,
     title: 'Mobile App', subtitle: 'Immer dabei, auch ohne Internet',
-    features: ['iOS & Android App', 'Offline-First Architektur', 'Automatische Synchronisation', 'Biometrische Absicherung'],
+    features: ['Android-App bei Google Play', 'iOS-App folgt', 'Offline-First Architektur', 'Automatische Synchronisation', 'Biometrische Absicherung'],
     intro: 'Einkaufsliste im Funkloch, Kalender im Flugzeug: Die mobile App funktioniert auch ohne Verbindung und gleicht Änderungen automatisch ab, sobald wieder Netz da ist.',
     highlights: [
       { title: 'Offline zuerst', text: 'Alle wichtigen Daten liegen verschlüsselt auf dem Gerät.' },
