@@ -107,7 +107,7 @@ const de = {
     karten: [
       { title: 'Aktive Entwicklung', text: 'LunaFamily wird täglich weiterentwickelt. Jede Woche kommen neue Features und Verbesserungen.' },
       { title: 'Dein Feedback formt das Produkt', text: 'Als Early Adopter hast du direkten Einfluss. Was dir fehlt, bauen wir als nächstes.' },
-      { title: 'Free Family bleibt kostenlos', text: 'Der Free-Plan ist und bleibt dauerhaft kostenlos. Wer jetzt alles nutzen möchte, wird Beta Supporter für 5 €/Monat — und sichert sich nach 3 Zahlungen lebenslangen 15 % Rabatt.' },
+      { title: 'Free Family bleibt kostenlos', text: 'Der Free-Plan ist und bleibt dauerhaft kostenlos. Wer jetzt alles nutzen möchte, wird Beta Supporter für 5 €/Monat — und bekommt jeden Monat 2 % mehr Rabatt, bis zu 10 % dauerhaft auf sein Hauptpaket.' },
       { title: 'Sicherheit ist keine Beta-Funktion', text: 'Verschlüsselung und Malware-Schutz für eure Daten — Sicherheit ist von Anfang an eingebaut, nicht nachträglich.' },
       { title: 'Module rollen schrittweise aus', text: 'Nicht alle Module sind sofort verfügbar. Wir schalten sie frei, sobald sie stabil und getestet sind.' },
       { title: 'Schnelle Bug-Fixes', text: 'Wenn etwas nicht stimmt, beheben wir es schnell. Transparente Kommunikation ist uns wichtig.' },
@@ -257,7 +257,7 @@ const en: Texte = {
     karten: [
       { title: 'Active development', text: 'LunaFamily is developed further every day. New features and improvements arrive every week.' },
       { title: 'Your feedback shapes the product', text: "As an early adopter you have a direct say. What you're missing, we build next." },
-      { title: 'Free Family stays free', text: 'The free plan is and will remain free for good. If you want to use everything now, become a Beta Supporter for €5/month — and after 3 payments you lock in a lifelong 15 % discount.' },
+      { title: 'Free Family stays free', text: 'The free plan is and will remain free for good. If you want to use everything now, become a Beta Supporter for €5/month — and your discount grows by 2 % every month, up to a permanent 10 % on your main plan.' },
       { title: 'Security is not a beta feature', text: 'Encryption and malware protection for your data — security is built in from the start, not added later.' },
       { title: 'Modules roll out step by step', text: 'Not all modules are available right away. We release them as soon as they are stable and tested.' },
       { title: 'Fast bug fixes', text: "If something isn't right, we fix it quickly. Transparent communication matters to us." },
