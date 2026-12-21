@@ -7,15 +7,13 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteScripts from '../components/SiteScripts.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import { fetchOnpremAdressen, fetchOnpremPakete } from '../lib/fetchOnprem';
+import { fetchOnpremAdressen } from '../lib/fetchOnprem';
 import { IC } from '../data/icons';
-import { CATEGORIES, ONPREM } from '../data/features';
 
 // ─── Adressen an EINER Stelle ────────────────────────────────────────────────
 // Die Adresse des Installers pflegt das ControlPanel. Fehlt sie dort, zeigt die
 // Seite keinen Befehl, statt einen toten zu nennen.
 const { installUrl: INSTALL_URL } = await fetchOnpremAdressen();
-const PAKETE = await fetchOnpremPakete();
 const INSTALL_DATEI = INSTALL_URL?.split('/').pop() ?? 'install.sh';
 const REPO_URL = 'https://github.com/LunaFamily-AI/LunaFamily';
 const SUPPORT_MAIL = 'support@lunafamily.eu';
@@ -23,11 +21,6 @@ const SUPPORT_MAIL = 'support@lunafamily.eu';
 const SIGNIER_IDENTITAET = '^https://github.com/LunaFamily-AI/LunaFamily/\\.github/workflows/onprem-signieren\\.yml@refs/(heads/main|tags/.*)$';
 const SIGNIER_ISSUER = 'https://token.actions.githubusercontent.com';
 
-// Module, die es nur On-Premise gibt (aus data/features.ts)
-const NUR_ONPREM = CATEGORIES.flatMap((c) => [
-  ...(c.onpremOnly ? [c.title] : []),
-  ...(c.onpremFeatures ?? []),
-]);
 
 const CMD_HERUNTERLADEN = `curl -fsSLO ${INSTALL_URL}`;
 const CMD_PRUEFEN = `curl -fsSLO ${INSTALL_URL}.cosign.bundle
@@ -94,14 +87,7 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
         dabei direkt im Einrichtungsassistenten.
       </p>
       <p class="text-muted-foreground leading-relaxed">
-        Nur in der On-Premise-Version gibt es
-        {NUR_ONPREM.map((name, i) => (
-          <>
-            {i > 0 && (i === NUR_ONPREM.length - 1 ? ' und ' : ', ')}
-            <span class={`inline-block px-1.5 py-0.5 rounded-full border text-xs font-semibold whitespace-nowrap ${ONPREM.cls}`}>{name}</span>{i === NUR_ONPREM.length - 1 && '.'}
-          </>
-        ))}
-        {' '}<a href="/#funktionen" class={link}>Alle Funktionen im Überblick</a>
+        <a href="/#funktionen" class={link}>Alle Funktionen im Überblick</a>
       </p>
     </div>
   </section>
@@ -242,34 +228,6 @@ const link = 'font-semibold text-foreground underline underline-offset-2 hover:n
         <a href={REPO_URL} class={link} rel="noopener">öffentlichen Repository</a> stammen:
       </p>
       <CodeBlock code={CMD_COSIGN} label="Befehl: Signaturen der Programmpakete prüfen" />
-    </div>
-  </section>
-
-  <!-- ─── Pakete und Preise ─────────────────────────────────────────────────── -->
-  <!-- Zur Bauzeit aus dem ControlPanel; hier steht kein Preis fest. -->
-  <section id="preise" class="scroll-mt-16 px-4 sm:px-6 py-14 bg-muted/20" aria-labelledby="preise-heading">
-    <div class="max-w-3xl mx-auto">
-      <h2 id="preise-heading" class="font-display text-3xl font-bold text-foreground mb-4">Pakete und Preise</h2>
-      {PAKETE.length === 0 && (
-        <p class="p-5 rounded-kachel border border-dashed border-border bg-card text-muted-foreground" data-lf-platzhalter="preise-aus-cp">
-          Hier erscheinen in Kürze die Pakete und Preise für LunaFamily On-Premise.
-        </p>
-      )}
-      {PAKETE.length > 0 && (
-        <>
-          <ul class="grid sm:grid-cols-2 gap-4">
-            {PAKETE.map((p) => (
-              <li class="p-5 rounded-kachel border border-border bg-card">
-                <h3 class="font-semibold text-foreground">{p.name}</h3>
-                <p class="mt-2 text-foreground"><strong>{p.monatlich}</strong>{p.monatlich !== 'kostenlos' && ' im Monat'}</p>
-                {p.jaehrlich && <p class="text-sm text-muted-foreground">oder {p.jaehrlich} im Jahr</p>}
-                {p.beschreibung && <p class="mt-2 text-sm text-muted-foreground leading-relaxed">{p.beschreibung}</p>}
-              </li>
-            ))}
-          </ul>
-          <p class="mt-4 text-sm text-muted-foreground">Alle Preise inklusive Mehrwertsteuer. Ihr startet kostenlos und wählt ein Paket später in LunaFamily.</p>
-        </>
-      )}
     </div>
   </section>
 

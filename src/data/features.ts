@@ -229,10 +229,10 @@ const ALL: Category[] = [
   },
   {
     slug: 'gesundheit',
-    claim: 'Arzttermine, Medikamente und Impfungen der Familie an einem Ort.', icon: IC.heart, bereich: 'personal', status: 'soon', onpremOnly: true,
+    claim: 'Arzttermine, Medikamente und Impfungen der Familie an einem Ort.', icon: IC.heart, bereich: 'personal', status: 'soon',
     title: 'Gesundheit', subtitle: 'Gut organisiert, sicher verwahrt',
     features: ['Arzttermine', 'Medikamente & Erinnerungen', 'Impfungen', 'Allergien & Notfallkontakte'],
-    intro: 'Wann ist die nächste Vorsorge, welches Medikament nimmt wer, wann steht die Auffrischimpfung an? LunaFamily hält es für die ganze Familie fest. Gesundheitsdaten sind besonders schützenswert: Sie werden nur mit eurer ausdrücklichen Einwilligung erfasst und verschlüsselt gespeichert – und nur in der On-Premise-Version auf eurem eigenen Server.',
+    intro: 'Wann ist die nächste Vorsorge, welches Medikament nimmt wer, wann steht die Auffrischimpfung an? LunaFamily hält es für die ganze Familie fest. Gesundheitsdaten sind besonders schützenswert: Sie werden nur mit eurer ausdrücklichen Einwilligung erfasst und verschlüsselt gespeichert.',
     highlights: [
       { title: 'Arzttermine', text: 'Termine bei Ärztinnen und Ärzten für jedes Familienmitglied, mit Notizen zum Besuch.' },
       { title: 'Medikamente im Blick', text: 'Was wird wann eingenommen? Erinnerungen helfen, nichts zu vergessen.' },
@@ -286,7 +286,6 @@ const ALL: Category[] = [
     visual: { detail: 'essensplan-woche', phone: 'phone-essensplan', tilt: 'left', callouts: [{ text: 'Frühstück bis Abendessen geplant', x: -6, y: -6, icon: 'check' }, { text: 'Auch unterwegs griffbereit', x: 44, y: 104, icon: 'heart' }] }, icon: IC.utensils, bereich: 'household', status: 'soon',
     title: 'Küche & Ernährung', subtitle: 'Kochen wird wieder Freude',
     features: ['Rezeptsammlung', 'Mahlzeitenplanung', 'Auto-Einkaufslisten', 'Kalorientracking'],
-    onpremFeatures: ['Kalorientracking'],
     intro: 'Die tägliche Frage „Was essen wir heute?" beantwortet der Essensplan schon am Sonntag. Rezepte, Wochenplan und Einkaufsliste greifen ineinander, und im Supermarkt hakt jeder gemeinsam auf derselben Liste ab.',
     highlights: [
       { title: 'Rezeptsammlung', text: 'Familienlieblinge mit Zutaten, Schritten, Zubereitungszeit und Bewertungen, alles an einem Ort statt verstreut auf Zetteln.' },
@@ -339,7 +338,7 @@ const ALL: Category[] = [
   },
   {
     slug: 'schule',
-    claim: 'Hausaufgaben, Noten, Termine – gemeinsam im Blick.', icon: IC.graduationCap, bereich: 'household', status: 'planned', onpremOnly: true,
+    claim: 'Hausaufgaben, Noten, Termine – gemeinsam im Blick.', icon: IC.graduationCap, bereich: 'household', status: 'planned',
     title: 'Schule & Bildung', subtitle: 'Lernfortschritt im Blick',
     features: ['Schultermine & Hausaufgaben', 'Noten & Zeugnisse', 'Lernpläne', 'Studienmanagement'],
     intro: 'Stundenplan, Hausaufgaben, Klassenarbeiten und Noten: Eltern und Kinder behalten gemeinsam den Überblick. Die Daten der Kinder sind dabei besonders geschützt.',

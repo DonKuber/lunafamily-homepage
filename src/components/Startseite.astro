@@ -59,13 +59,13 @@ const VARIANTEN = [
     icon: IC.cloud,
     titel: 'LunaFamily Cloud',
     satz: t.varianten.cloud.satz,
-    punkte: [...t.varianten.cloud.punkte, t.varianten.cloud.ohne(ONPREM_NAMEN.join(', '))],
+    punkte: [...t.varianten.cloud.punkte, ...(ONPREM_NAMEN.length ? [t.varianten.cloud.ohne(ONPREM_NAMEN.join(', '))] : [])],
   },
   {
     icon: IC.server,
     titel: 'LunaFamily On-Premise',
     satz: t.varianten.onprem.satz,
-    punkte: [...t.varianten.onprem.punkte, t.varianten.onprem.alle(ONPREM_NAMEN.join(', ')), t.varianten.onprem.privat],
+    punkte: [...t.varianten.onprem.punkte, ...(ONPREM_NAMEN.length ? [t.varianten.onprem.alle(ONPREM_NAMEN.join(', '))] : []), t.varianten.onprem.privat],
     // Die Anleitung /onpremise gibt es nur auf Deutsch
     link: { href: '/onpremise', text: t.varianten.onprem.anleitung },
   },
@@ -296,11 +296,13 @@ const ROADMAP_PLANNED = titlesWith('planned');
           <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>{STATUS[s].label}
         </span>
       ))}
-      <span class={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium ${ONPREM.cls}`}>
-        <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>{ONPREM.label}
-      </span>
+      {ONPREM_NAMEN.length > 0 && (
+        <span class={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium ${ONPREM.cls}`}>
+          <span class="w-2 h-2 rounded-full bg-current" aria-hidden="true"></span>{ONPREM.label}
+        </span>
+      )}
     </div>
-    <p class="mt-3 text-center text-xs text-muted-foreground">{ONPREM.label}: {ONPREM.hint}</p>
+    {ONPREM_NAMEN.length > 0 && <p class="mt-3 text-center text-xs text-muted-foreground">{ONPREM.label}: {ONPREM.hint}</p>}
   </div>
 </section>
 

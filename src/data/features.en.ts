@@ -111,7 +111,7 @@ export const FEATURES_EN: Record<string, KategorieText> = {
     claim: "The family's doctor's appointments, medication and vaccinations in one place.",
     title: 'Health', subtitle: 'Well organised, safely kept',
     features: ["Doctor's appointments", 'Medication & reminders', 'Vaccinations', 'Allergies & emergency contacts'],
-    intro: "When is the next check-up, who takes which medication, when is the booster due? LunaFamily keeps track for the whole family. Health data deserves special protection: it is only recorded with your explicit consent, stored encrypted – and only in the On-Premise version on your own server.",
+    intro: "When is the next check-up, who takes which medication, when is the booster due? LunaFamily keeps track for the whole family. Health data deserves special protection: it is only recorded with your explicit consent, stored encrypted.",
     highlights: [
       { title: "Doctor's appointments", text: 'Appointments with doctors for every family member, with notes on the visit.' },
       { title: 'Medication at a glance', text: 'What is taken when? Reminders help you not to forget anything.' },
@@ -159,7 +159,6 @@ export const FEATURES_EN: Record<string, KategorieText> = {
     callouts: ['Breakfast to dinner, all planned', 'Close at hand on the go'],
     title: 'Kitchen & Nutrition', subtitle: 'Cooking becomes a joy again',
     features: ['Recipe collection', 'Meal planning', 'Automatic shopping lists', 'Calorie tracking'],
-    onpremFeatures: ['Calorie tracking'],
     intro: 'The daily question "What are we eating today?" is answered by the meal plan on Sunday. Recipes, weekly plan and shopping list work together, and in the supermarket everyone ticks things off the same list.',
     highlights: [
       { title: 'Recipe collection', text: 'Family favourites with ingredients, steps, preparation time and ratings, all in one place instead of scattered on scraps of paper.' },
