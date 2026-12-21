@@ -81,6 +81,19 @@ export const FEATURES_EN: Record<string, KategorieText> = {
       { title: 'Diary & achievements', text: 'Capture lovely moments and celebrate achievements, from the first swimming badge to the half marathon.' },
     ],
   },
+  einkauf: {
+    claim: 'One list. Everyone ticks off.',
+    callouts: ['Everyone sees what is missing', 'Ticked off together'],
+    title: 'Shopping list', subtitle: 'Never buy the same thing twice',
+    features: ['Shared lists for everyone', 'Several lists at once', 'Shops and templates', 'Tick off in real time'],
+    intro: '"Can you grab some milk?" – "It\'s already on the list." On the shared shopping list everyone sees right away what is missing. Whoever is in the shop ticks it off, and everyone else sees it – in a family, a flatshare or living solo.',
+    highlights: [
+      { title: 'One list for everyone', text: 'Everyone adds what is missing – from phone, tablet or computer.' },
+      { title: 'Several lists', text: 'Supermarket, chemist, DIY store: a separate list for every trip.' },
+      { title: 'Shops and templates', text: 'Save your favourite shop and keep recurring shopping trips as templates.' },
+      { title: 'Tick off together', text: 'Whoever is in the shop ticks things off, and everyone else sees it straight away.' },
+    ],
+  },
   vertraege: {
     claim: 'Never miss a notice period again.',
     callouts: ['Costs and term at a glance', 'Reminds you before the deadline'],

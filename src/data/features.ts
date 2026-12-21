@@ -213,6 +213,21 @@ const ALL: Category[] = [
     ],
   },
   {
+    slug: 'einkauf',
+    // Einkaufsliste schon im Paket (Kuba 20./21.12.); Rezepte/Essensplan bleiben unter Küche „Demnächst“
+    claim: 'Eine Liste. Alle haken ab.',
+    visual: { detail: 'einkauf-liste', tilt: 'right', callouts: [{ text: 'Alle sehen sofort, was fehlt', x: 52, y: -7, icon: 'users' }, { text: 'Abgehakt wird gemeinsam', x: -5, y: 96, icon: 'check' }] }, icon: IC.checkCheck, bereich: 'household', status: 'available',
+    title: 'Einkaufsliste', subtitle: 'Nie wieder doppelt eingekauft',
+    features: ['Gemeinsame Listen für alle', 'Mehrere Listen gleichzeitig', 'Läden und Vorlagen', 'Abhaken in Echtzeit'],
+    intro: '„Bringst du Milch mit?“ – „Steht schon drauf.“ Auf der gemeinsamen Einkaufsliste sieht jeder sofort, was fehlt. Wer im Laden steht, hakt ab, und alle anderen sehen es – in der Familie, in der WG oder allein.',
+    highlights: [
+      { title: 'Eine Liste für alle', text: 'Jeder trägt ein, was fehlt – vom Handy, Tablet oder Computer.' },
+      { title: 'Mehrere Listen', text: 'Supermarkt, Drogerie, Baumarkt: für jeden Einkauf eine eigene Liste.' },
+      { title: 'Läden und Vorlagen', text: 'Den Lieblingsladen hinterlegen und wiederkehrende Einkäufe als Vorlage speichern.' },
+      { title: 'Gemeinsam abhaken', text: 'Wer gerade im Laden steht, hakt ab, und alle anderen sehen es sofort.' },
+    ],
+  },
+  {
     slug: 'gesundheit',
     claim: 'Arzttermine, Medikamente und Impfungen der Familie an einem Ort.', icon: IC.heart, bereich: 'personal', status: 'soon', onpremOnly: true,
     title: 'Gesundheit', subtitle: 'Gut organisiert, sicher verwahrt',
